@@ -1,7 +1,10 @@
-node_modules
+node_modules/
 .env
-dist
-build
+.env.local
+.env.*.local
+dist/
+build/
+coverage/
 *.log
 .DS_Store
-coverage
+Thumbs.db

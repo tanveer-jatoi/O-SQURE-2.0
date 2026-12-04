@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overscroll-behavior: none;
+    background: linear-gradient(160deg, #e6f0fc 0%, #eeeafa 55%, #ffeee3 100%) fixed;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #14213d;
+  }
+
+  main {
+    background: transparent;
+  }
+}
+
+.osqure-sidebar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.osqure-login-bg {
+  background: linear-gradient(150deg, #dcebfb 0%, #e9e4f8 55%, #ffe9db 100%);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  user-select: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-qr-sheet {
+    display: grid !important;
+    grid-template-columns: repeat(2, 85.6mm) !important;
+    gap: 6mm !important;
+  }
+
+  .print-qr-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

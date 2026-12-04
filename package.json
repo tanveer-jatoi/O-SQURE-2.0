@@ -1,0 +1,21 @@
+{
+  "name": "osqure-education",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Osqure for Education - School & Academy Management System",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "start:api": "npm --workspace=apps/api run start",
+    "test": "npm --workspace=apps/api test",
+    "seed:admin": "npm --workspace=apps/api run seed:admin",
+    "lint": "eslint apps/api/src apps/api/tests",
+    "format": "prettier --write \"apps/**/*.{js,jsx,json,md}\""
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2"
+  }
+}

@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"><meta content="web_dashboard" name="shell-type"><title>Osqure Admin</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed":"#2f1500","surface-container-lowest":"#ffffff","tertiary-container":"#e8805a","on-secondary":"#ffffff","primary":"#0037b1","on-error-container":"#93000a","tertiary-fixed":"#ffe6d6","on-primary-fixed":"#001551","surface-container-highest":"#ddd7f3","on-tertiary-fixed-variant":"#8a4223","on-primary":"#ffffff","secondary":"#006e2d","on-secondary-container":"#007230","surface-tint":"#2251da","on-primary-container":"#ccd4ff","on-tertiary":"#ffffff","surface-dim":"#d5dff0","inverse-surface":"#213145","on-error":"#ffffff","surface-container-low":"#eaf2fc","tertiary-fixed-dim":"#ffc3a1","surface":"#eef4fb","surface-bright":"#eef4fb","surface-container":"#e3ecf9","outline-variant":"#cdd5ea","on-surface-variant":"#4a5370","error":"#ba1a1a","on-surface":"#14213d","secondary-fixed-dim":"#62df7d","on-tertiary-container":"#ffcba4","surface-container-high":"#ebe7f8","on-primary-fixed-variant":"#0039b5","secondary-fixed":"#7ffc97","primary-fixed":"#dbe7ff","on-secondary-fixed":"#002109","primary-container":"#1f4fd8","inverse-primary":"#b7c4ff","surface-variant":"#ddd7f3","error-container":"#ffdad6","on-background":"#14213d","on-secondary-fixed-variant":"#005320","inverse-on-surface":"#eaf1ff","secondary-container":"#7cf994","primary-fixed-dim":"#b7c4ff","outline":"#747686","background":"#eef4fb","tertiary":"#6b3800"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.25rem","space-md":"1rem","gutter":"1.5rem","space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","margin":"1.5rem"},"fontFamily":{"label-md":["Inter"],"headline-md":["Inter"],"display-lg":["Inter"],"display-lg-mobile":["Inter"],"body-lg":["Inter"],"label-sm":["Inter"],"headline-lg":["Inter"],"headline-sm":["Inter"],"body-sm":["Inter"],"body-md":["Inter"],"label-lg":["Inter"]},"fontSize":{"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"display-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"display-lg-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"500"}]}}}};</script><style>
+body{background:linear-gradient(160deg,#e6f0fc 0%,#eeeafa 55%,#ffeee3 100%) fixed!important;}
+main{background:transparent!important}
+#sidebar{background:rgba(255,255,255,.82);backdrop-filter:blur(12px)}
+#login{background:linear-gradient(150deg,#dcebfb 0%,#e9e4f8 55%,#ffe9db 100%)}
+#login input{width:100%;border:1px solid #cdd5ea;border-radius:10px;padding:14px 16px;font-size:16px;background:#fff}
+#login input:focus{outline:none;border-color:#1f4fd8;box-shadow:0 0 0 3px rgba(31,79,216,.15)}
+</style></head><body class="bg-surface font-body-md text-body-md text-on-surface relative"><div id="login" class="hidden fixed inset-0 z-[100] overflow-auto" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)">
+<div class="min-h-full flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-24 px-6 py-10">
+<div class="max-w-[460px] text-center lg:text-left">
+<div class="mb-4 flex justify-center lg:justify-start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" class="w-[300px] sm:w-[380px] h-auto" role="img" aria-label="Osqure for Education" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <linearGradient id="bgL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#0F2A5C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon: rounded square + graduation cap -->
+  <g transform="translate(10,10)">
+    <rect width="120" height="120" rx="26" fill="url(#bgL)"/>
+    <polygon points="60,30 102,50 60,70 18,50" fill="#FFFFFF"/>
+    <path d="M36 62 V80 C36 90 84 90 84 80 V62 L60 73 Z" fill="#FFFFFF" fill-opacity="0.85"/>
+    <line x1="102" y1="50" x2="102" y2="78" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="102" cy="82" r="5" fill="#F59E0B"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="150" y="78" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="58" font-weight="700" fill="#0F2A5C" letter-spacing="-1">Osqure</text>
+  <text x="153" y="108" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#2563EB" letter-spacing="6">FOR EDUCATION</text>
+</svg>
+</div>
+<p class="text-[22px] leading-8 text-on-surface">Manage students, attendance and fees, all in one place.</p>
+</div>
+<div class="w-full max-w-[400px] bg-white rounded-2xl p-5 shadow-[0_8px_30px_rgba(31,79,216,.12)]">
+<form id="login-form" class="flex flex-col gap-3" onsubmit="return doLogin(event)">
+<input id="lg-email" type="email" placeholder="Email address" autocomplete="username">
+<input id="lg-pass" type="password" placeholder="Password" autocomplete="current-password">
+<p id="lg-err" class="hidden text-[13px] text-error">Please enter your email and password.</p>
+<button type="submit" class="w-full rounded-[10px] bg-primary-container text-white text-[18px] font-semibold py-3 hover:opacity-90">Log in</button>
+<a href="#" onclick="showReset(true);return false" class="text-center text-[14px] text-primary-container hover:underline">Forgot password?</a>
+<hr class="border-outline-variant my-1">
+<p class="text-center text-[13px] text-on-surface-variant">Admin access only. Teachers and students use the mobile app.</p>
+</form>
+<form id="reset-form" class="hidden flex flex-col gap-3" onsubmit="return doReset(event)">
+<h2 class="text-[20px] font-semibold">Reset your password</h2>
+<p class="text-[14px] text-on-surface-variant">Enter your email and we will send a reset link valid for 15 minutes.</p>
+<input id="rs-email" type="email" placeholder="Email address">
+<p id="rs-ok" class="hidden text-[13px]" style="color:#15803d">If this email exists, a reset link has been sent.</p>
+<button type="submit" class="w-full rounded-[10px] text-white text-[16px] font-semibold py-3 hover:opacity-90" style="background:#e8805a">Send reset link</button>
+<a href="#" onclick="showReset(false);return false" class="text-center text-[14px] text-primary-container hover:underline">Back to login</a>
+</form>
+</div></div></div>
+<aside id="sidebar" class="-translate-x-full lg:translate-x-0 transition-transform fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col py-space-lg"><div class="px-space-lg mb-space-xl flex items-center gap-space-sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" class="w-9 h-9 shrink-0" aria-label="Osqure"><defs><linearGradient id="bgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#0F2A5C"/></linearGradient></defs><g transform="translate(10,10)">
+    <rect width="120" height="120" rx="26" fill="url(#bgS)"/>
+    <polygon points="60,30 102,50 60,70 18,50" fill="#FFFFFF"/>
+    <path d="M36 62 V80 C36 90 84 90 84 80 V62 L60 73 Z" fill="#FFFFFF" fill-opacity="0.85"/>
+    <line x1="102" y1="50" x2="102" y2="78" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="102" cy="82" r="5" fill="#F59E0B"/>
+  </g></svg><span class="font-headline-md text-headline-md text-on-surface tracking-tight">Osqure</span></div><nav class="flex-1 px-space-md flex flex-col gap-space-xs overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a aria-current="page" class="flex items-center px-space-md py-space-sm transition-colors bg-primary-container text-on-primary-container font-semibold rounded-lg" data-path="dashboard" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Dashboard</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="students" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">school</span>Students</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="teachers" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">person_book</span>Teachers</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="batches" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">groups</span>Batches</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="timetable" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">calendar_month</span>Timetable</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="attendance" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">event_available</span>Attendance</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="leave" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">event_busy</span>Leave Requests</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="fees" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">payments</span>Fees</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="salary" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">account_balance_wallet</span>Salary</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="reports" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">analytics</span>Reports</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="announcements" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">campaign</span>Announcements</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="audit" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">history</span>Audit Logs</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-lg text-label-lg" data-path="settings" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">settings</span>Settings</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-lg text-label-lg mt-space-md" href="#" onclick="logout();return false"><span class="material-symbols-outlined mr-3 text-[20px]">logout</span>Log out</a></nav></aside><div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-[45] hidden lg:hidden"></div><div class="lg:pl-64"><header class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><button aria-label="Open menu" class="lg:hidden p-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high" id="btn-menu" type="button"><span class="material-symbols-outlined">menu</span></button><div class="lg:hidden w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-bold text-[14px]">O&sup2;</div><div class="relative w-44 sm:w-80"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input class="w-full pl-10 pr-space-md py-space-sm bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Search students, batches, vouchers..." type="text"></div></div><div class="flex items-center gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface w-full"><div class="w-full max-w-[1440px] mx-auto px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-md mb-space-xl">
+<div>
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-space-xs">Osqure Overview</p>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Good morning, Admin</h1>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">calendar_today</span>
+<span class="font-label-lg text-label-lg text-on-surface" id="current-date">Tuesday, May 12, 2026</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-md text-label-md text-on-surface-variant">Today's Collection</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">payments</span>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mb-space-sm">Rs. 85,000</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/50 text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+          +12% vs yesterday
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-md text-label-md text-on-surface-variant">Pending Approvals</span>
+<span class="material-symbols-outlined text-tertiary-container text-[20px]">pending_actions</span>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mb-space-sm"><span id="pending-count">14</span> <span class="font-headline-md text-headline-md text-on-surface-variant">payments</span></div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+          Awaiting verification
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-md text-label-md text-on-surface-variant">Today's Attendance</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">how_to_reg</span>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-on-surface tabular-nums mb-space-sm">742 <span class="font-body-lg text-body-lg text-on-surface-variant">of 880</span></div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-500" style="width: 84.3%"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-md text-label-md text-on-surface-variant">Overdue Fees</span>
+<span class="material-symbols-outlined text-error text-[20px]">warning</span>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-error tabular-nums mb-space-sm">Rs. 3.2 lakh</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ffe8dc] text-[#9a3412] border border-[#ffd6c0] font-label-md text-label-md"><span class="material-symbols-outlined text-[14px] text-[#ea580c]">schedule</span>42 students overdue</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter mt-space-xl">
+<div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between mb-space-lg">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">7-Day Collection</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Daily tuition &amp; fee receipts (PKR)</p>
+</div>
+<div class="text-right">
+<div class="font-headline-md text-headline-md text-on-surface tabular-nums">Rs. 512,400</div>
+<span class="font-label-sm text-label-sm text-secondary">+8.4% this week</span>
+</div>
+</div>
+<div class="w-full pt-space-md">
+<svg aria-label="7-Day Collection Bar Chart" class="w-full h-56 overflow-visible" viewBox="0 0 600 220">
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="600" y1="30" y2="30"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="600" y1="80" y2="80"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="600" y1="130" y2="130"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-width="1" x1="0" x2="600" y1="180" y2="180"></line>
+<g class="group cursor-pointer">
+<rect class="text-primary-container/85 group-hover:text-primary transition-colors" fill="currentColor" height="92" rx="8" width="44" x="28" y="88"></rect>
+<text class="text-on-surface-variant font-label-sm text-label-sm opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" text-anchor="middle" x="50" y="78">62k</text>
+<text class="text-on-surface-variant font-label-md text-label-md" fill="currentColor" text-anchor="middle" x="50" y="204">Mon</text>
+</g>
+<g class="group cursor-pointer">
+<rect class="text-primary-container/85 group-hover:text-primary transition-colors" fill="currentColor" height="116" rx="8" width="44" x="112" y="64"></rect>
+<text class="text-on-surface-variant font-label-sm text-label-sm opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" text-anchor="middle" x="134" y="54">78k</text>
+<text class="text-on-surface-variant font-label-md text-label-md" fill="currentColor" text-anchor="middle" x="134" y="204">Tue</text>
+</g>
+<g class="group cursor-pointer">
+<rect class="text-primary-container/85 group-hover:text-primary transition-colors" fill="currentColor" height="78" rx="8" width="44" x="196" y="102"></rect>
+<text class="text-on-surface-variant font-label-sm text-label-sm opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" text-anchor="middle" x="218" y="92">54k</text>
+<text class="text-on-surface-variant font-label-md text-label-md" fill="currentColor" text-anchor="middle" x="218" y="204">Wed</text>
+</g>
+<g class="group cursor-pointer">
+<rect class="text-primary-container/85 group-hover:text-primary transition-colors" fill="currentColor" height="138" rx="8" width="44" x="280" y="42"></rect>
+<text class="text-on-surface-variant font-label-sm text-label-sm opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" text-anchor="middle" x="302" y="32">92k</text>
+<text class="text-on-surface-variant font-label-md text-label-md" fill="currentColor" text-anchor="middle" x="302" y="204">Thu</text>
+</g>
+<g class="group cursor-pointer">
+<rect class="text-primary-container/85 group-hover:text-primary transition-colors" fill="currentColor" height="108" rx="8" width="44" x="364" y="72"></rect>
+<text class="text-on-surface-variant font-label-sm text-label-sm opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" text-anchor="middle" x="386" y="62">74k</text>
+<text class="text-on-surface-variant font-label-md text-label-md" fill="currentColor" text-anchor="middle" x="386" y="204">Fri</text>
+</g>
+<g class="group cursor-pointer">
+<rect class="text-primary-container/85 group-hover:text-primary transition-colors" fill="currentColor" height="100" rx="8" width="44" x="448" y="80"></rect>
+<text class="text-on-surface-variant font-label-sm text-label-sm opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" text-anchor="middle" x="470" y="70">67k</text>
+<text class="text-on-surface-variant font-label-md text-label-md" fill="currentColor" text-anchor="middle" x="470" y="204">Sat</text>
+</g>
+<g class="group cursor-pointer">
+<rect class="text-primary-container group-hover:text-primary transition-colors" fill="currentColor" height="128" rx="8" width="44" x="532" y="52"></rect>
+<text class="text-primary font-label-sm text-label-sm font-semibold" fill="currentColor" text-anchor="middle" x="554" y="42">85k</text>
+<text class="text-on-surface font-label-md text-label-md font-semibold" fill="currentColor" text-anchor="middle" x="554" y="204">Today</text>
+</g>
+</svg>
+</div>
+</div>
+<div class="lg:col-span-5 bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">Pending Payment Approvals</h2>
+<a class="font-label-md text-label-md text-primary-container hover:text-primary transition-colors" href="#">View all</a>
+</div>
+<div class="flex flex-col gap-space-sm" id="approvals-list">
+<div class="approval-row flex items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-label-md text-label-md text-on-surface shrink-0">AR</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Ahmed Raza</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">OSQ-2026-00123</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="text-right">
+<div class="font-label-lg text-label-lg text-on-surface tabular-nums">Rs. 12,500</div>
+<span class="inline-block px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Bank</span>
+</div>
+<div class="flex items-center gap-1"><button class="review-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary transition-colors" onclick="openReview(this)" type="button">Review</button></div>
+</div>
+</div>
+<div class="approval-row flex items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-label-md text-label-md text-on-surface shrink-0">ZT</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Zainab Tariq</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">OSQ-2026-00124</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="text-right">
+<div class="font-label-lg text-label-lg text-on-surface tabular-nums">Rs. 8,000</div>
+<span class="inline-block px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">JazzCash</span>
+</div>
+<div class="flex items-center gap-1"><button class="review-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary transition-colors" onclick="openReview(this)" type="button">Review</button></div>
+</div>
+</div>
+<div class="approval-row flex items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-label-md text-label-md text-on-surface shrink-0">BA</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Bilal Ahmed</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">OSQ-2026-00125</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="text-right">
+<div class="font-label-lg text-label-lg text-on-surface tabular-nums">Rs. 15,000</div>
+<span class="inline-block px-2 py-0.5 rounded-full bg-secondary-container/60 text-on-secondary-fixed-variant font-label-sm text-label-sm">Easypaisa</span>
+</div>
+<div class="flex items-center gap-1"><button class="review-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary transition-colors" onclick="openReview(this)" type="button">Review</button></div>
+</div>
+</div>
+<div class="approval-row flex items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center font-label-md text-label-md text-on-primary-fixed shrink-0">MK</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Mariam Khan</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">OSQ-2026-00126</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="text-right">
+<div class="font-label-lg text-label-lg text-on-surface tabular-nums">Rs. 10,500</div>
+<span class="inline-block px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Bank</span>
+</div>
+<div class="flex items-center gap-1"><button class="review-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary transition-colors" onclick="openReview(this)" type="button">Review</button></div>
+</div>
+</div>
+<div class="approval-row flex items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-label-md text-label-md text-on-surface shrink-0">HZ</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Hamza Zubair</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">OSQ-2026-00127</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="text-right">
+<div class="font-label-lg text-label-lg text-on-surface tabular-nums">Rs. 9,200</div>
+<span class="inline-block px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">JazzCash</span>
+</div>
+<div class="flex items-center gap-1"><button class="review-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary transition-colors" onclick="openReview(this)" type="button">Review</button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter mt-space-lg"><div class="lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-gutter"><div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col justify-between"><div><h2 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Quick Actions</h2><p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Common administrative workflows</p></div><div class="flex flex-col gap-space-sm"><button class="w-full flex items-center justify-between px-space-md py-2.5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors" type="button"><span class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">person_add</span>Add Student</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></button><button class="w-full flex items-center justify-between px-space-md py-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high transition-colors" type="button"><span class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-primary-container">receipt</span>Generate Vouchers</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">arrow_forward</span></button><button class="w-full flex items-center justify-between px-space-md py-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high transition-colors" id="btn-quick-create-announcement" type="button"><span class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-primary-container">campaign</span>Create Announcement</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant">arrow_forward</span></button></div></div><div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm"><div class="flex items-center justify-between mb-space-sm"><h2 class="font-headline-sm text-headline-sm text-on-surface">Recent Activity</h2><span class="font-label-sm text-label-sm text-on-surface-variant">Today</span></div><div class="flex flex-col gap-space-xs"><div class="flex items-center justify-between py-1"><div class="flex items-center gap-space-sm"><span class="w-7 h-7 rounded-full bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[16px]">login</span></span><span class="font-body-sm text-body-sm text-on-surface truncate max-w-[200px]">Teacher A checked in</span></div><span class="font-body-sm text-body-sm text-on-surface-variant">8:52 AM</span></div><div class="flex items-center justify-between py-1"><div class="flex items-center gap-space-sm"><span class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[16px]">receipt_long</span></span><span class="font-body-sm text-body-sm text-on-surface truncate max-w-[200px]">Receipt generated for Ali Khan</span></div><span class="font-body-sm text-body-sm text-on-surface-variant">9:14 AM</span></div><div class="flex items-center justify-between py-1"><div class="flex items-center gap-space-sm"><span class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[16px]">groups</span></span><span class="font-body-sm text-body-sm text-on-surface truncate max-w-[200px]">Batch B-104 attendance marked (94%)</span></div><span class="font-body-sm text-body-sm text-on-surface-variant">9:30 AM</span></div></div></div></div></div>
+</div>
+<section class="mt-gutter"><div class="flex items-center justify-between mb-space-md"><h2 class="font-headline-sm text-headline-sm text-on-surface">This Week's Attendance</h2><div class="flex items-center gap-4 font-body-sm text-body-sm text-on-surface-variant"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>Present</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Absent</span><span>26 Nov to 2 Dec</span></div></div><div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter"><div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm"><div class="flex items-start justify-between mb-space-md"><div><h3 class="font-headline-sm text-headline-sm text-on-surface">Students</h3><div class="font-body-sm text-body-sm text-on-surface-variant">880 enrolled</div></div><div class="text-right font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">Present 4,757</span><span class="text-on-surface-variant"> &middot; </span><span class="text-error">Absent 523</span></div></div><div class="flex items-end gap-2 mb-space-md"><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:7.7%"></div><div class="bg-primary-container" style="height:92.3%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Thu</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:9.3%"></div><div class="bg-primary-container" style="height:90.7%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Fri</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:12.0%"></div><div class="bg-primary-container" style="height:88.0%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Sat</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex items-end"><div class="w-full h-2 rounded bg-surface-container-high"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Sun</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:6.2%"></div><div class="bg-primary-container" style="height:93.8%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Mon</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:8.4%"></div><div class="bg-primary-container" style="height:91.6%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Tue</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:15.7%"></div><div class="bg-primary-container" style="height:84.3%"></div></div><span class="font-body-sm text-body-sm text-on-surface font-semibold">Wed</span></div></div><div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Thu, 26 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">92% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">812</span><span class="text-error">68</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:92.3%"></div><div class="bg-error" style="width:7.7%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Fri, 27 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">91% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">798</span><span class="text-error">82</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:90.7%"></div><div class="bg-error" style="width:9.3%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Sat, 28 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">88% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">774</span><span class="text-error">106</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:88.0%"></div><div class="bg-error" style="width:12.0%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div class="font-label-lg text-label-lg text-on-surface-variant">Sun, 29 Nov</div><span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Off</span></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Mon, 30 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">94% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">825</span><span class="text-error">55</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:93.8%"></div><div class="bg-error" style="width:6.2%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Tue, 1 Dec</div><div class="font-body-sm text-body-sm text-on-surface-variant">92% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">806</span><span class="text-error">74</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:91.6%"></div><div class="bg-error" style="width:8.4%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0 bg-surface-container-low rounded-lg px-2 -mx-2"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Wed, 2 Dec</div><div class="font-body-sm text-body-sm text-on-surface-variant">84% present (so far today)</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">742</span><span class="text-error">138</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:84.3%"></div><div class="bg-error" style="width:15.7%"></div></div></div></div></div><div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm"><div class="flex items-start justify-between mb-space-md"><div><h3 class="font-headline-sm text-headline-sm text-on-surface">Teachers</h3><div class="font-body-sm text-body-sm text-on-surface-variant">30 enrolled</div></div><div class="text-right font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">Present 171</span><span class="text-on-surface-variant"> &middot; </span><span class="text-error">Absent 9</span></div></div><div class="flex items-end gap-2 mb-space-md"><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:3.3%"></div><div class="bg-primary-container" style="height:96.7%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Thu</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:6.7%"></div><div class="bg-primary-container" style="height:93.3%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Fri</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:10.0%"></div><div class="bg-primary-container" style="height:90.0%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Sat</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex items-end"><div class="w-full h-2 rounded bg-surface-container-high"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Sun</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:0.0%"></div><div class="bg-primary-container" style="height:100.0%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Mon</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:3.3%"></div><div class="bg-primary-container" style="height:96.7%"></div></div><span class="font-body-sm text-body-sm text-on-surface-variant">Tue</span></div><div class="flex-1 flex flex-col items-center gap-1"><div class="w-full max-w-[28px] h-24 flex flex-col justify-end rounded overflow-hidden"><div class="bg-error" style="height:6.7%"></div><div class="bg-primary-container" style="height:93.3%"></div></div><span class="font-body-sm text-body-sm text-on-surface font-semibold">Wed</span></div></div><div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Thu, 26 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">97% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">29</span><span class="text-error">1</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:96.7%"></div><div class="bg-error" style="width:3.3%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Fri, 27 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">93% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">28</span><span class="text-error">2</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:93.3%"></div><div class="bg-error" style="width:6.7%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Sat, 28 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">90% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">27</span><span class="text-error">3</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:90.0%"></div><div class="bg-error" style="width:10.0%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div class="font-label-lg text-label-lg text-on-surface-variant">Sun, 29 Nov</div><span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">Off</span></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Mon, 30 Nov</div><div class="font-body-sm text-body-sm text-on-surface-variant">100% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">30</span><span class="text-error">0</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:100.0%"></div><div class="bg-error" style="width:0.0%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Tue, 1 Dec</div><div class="font-body-sm text-body-sm text-on-surface-variant">97% present</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">29</span><span class="text-error">1</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:96.7%"></div><div class="bg-error" style="width:3.3%"></div></div></div><div class="py-2.5 border-b border-surface-container last:border-0 bg-surface-container-low rounded-lg px-2 -mx-2"><div class="flex items-center justify-between"><div><div class="font-label-lg text-label-lg text-on-surface">Wed, 2 Dec</div><div class="font-body-sm text-body-sm text-on-surface-variant">93% present (so far today)</div></div><div class="flex items-center gap-4 font-label-lg text-label-lg tabular-nums"><span class="text-primary-container">28</span><span class="text-error">2</span></div></div><div class="mt-2 flex h-1.5 rounded-full overflow-hidden bg-surface-container-high"><div class="bg-primary-container" style="width:93.3%"></div><div class="bg-error" style="width:6.7%"></div></div></div></div></div></div></section>
+</div></main></div>
+<div aria-labelledby="review-title" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4" id="review-modal" role="dialog"><div class="fixed inset-0 bg-slate-900/60" onclick="closeReview()"></div><div class="relative w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-space-lg"><div class="flex items-center justify-between mb-space-md"><h2 class="font-headline-md text-headline-md text-on-surface" id="review-title">Review payment</h2><button aria-label="Close" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high" onclick="closeReview()" type="button"><span class="material-symbols-outlined">close</span></button></div><div class="flex items-end justify-between mb-space-md"><div><div class="font-label-lg text-label-lg text-on-surface" id="rv-name"></div><div class="font-body-sm text-body-sm text-on-surface-variant" id="rv-voucher"></div></div><div class="text-right"><div class="font-headline-lg text-headline-lg text-on-surface tabular-nums" id="rv-amount"></div><span class="inline-block px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm" id="rv-method"></span></div></div><div class="grid grid-cols-2 gap-space-sm mb-space-md font-body-sm text-body-sm"><div class="p-space-sm rounded-xl bg-surface-container-low"><div class="text-on-surface-variant">Transaction ID</div><div class="font-label-lg text-label-lg text-on-surface" id="rv-txn"></div></div><div class="p-space-sm rounded-xl bg-surface-container-low"><div class="text-on-surface-variant">Submitted</div><div class="font-label-lg text-label-lg text-on-surface">Today, 9:05 AM</div></div></div><div class="flex flex-col items-center justify-center gap-1 h-36 mb-space-md rounded-xl border border-dashed border-outline-variant bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-[32px]">image</span><span class="font-body-sm text-body-sm">Payment proof screenshot</span></div><div class="hidden mb-space-md" id="rv-reject-box"><label class="block font-label-md text-label-md text-on-surface mb-space-xs" for="rv-reason">Reason for rejection</label><textarea class="w-full px-3 py-2 bg-surface-container-low rounded-xl border border-surface-container text-body-md focus:outline-none focus:ring-2 focus:ring-error/30" id="rv-reason" placeholder="Example: Transaction ID does not match the bank record." rows="3"></textarea><p class="hidden font-body-sm text-body-sm text-error mt-1" id="rv-error">Enter a reason so the student knows what to fix.</p></div><p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md" id="rv-note">Approving creates a receipt and cannot be undone.</p><div class="flex gap-space-sm justify-end" id="rv-actions"><button class="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-dim" onclick="startReject()" type="button">Reject</button><button class="px-4 py-2 rounded-lg bg-secondary text-on-secondary font-label-lg text-label-lg hover:opacity-90" onclick="decide('approved')" type="button">Approve payment</button></div><div class="hidden flex gap-space-sm justify-end" id="rv-reject-actions"><button class="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-dim" onclick="cancelReject()" type="button">Back</button><button class="px-4 py-2 rounded-lg bg-error text-on-error font-label-lg text-label-lg hover:opacity-90" onclick="decide('rejected')" type="button">Reject payment</button></div></div></div>
+<!-- Create Announcement Modal Dialog -->
+<div aria-labelledby="modal-title" aria-modal="true" class="fixed inset-0 z-50 items-center justify-center p-4 sm:p-6 transition-all duration-200 hidden" id="announcement-modal" role="dialog">
+<!-- Backdrop -->
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="modal-backdrop"></div>
+<!-- Modal Dialog Container -->
+<div class="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-surface-container-lowest rounded-2xl shadow-2xl border border-surface-container overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
+<!-- Header -->
+<div class="px-6 py-5 border-b border-surface-container flex items-start justify-between bg-surface-container-lowest sticky top-0 z-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-[#e0f2fe] border border-[#bae6fd] flex items-center justify-center text-[#0284c7] shadow-sm shrink-0"><span class="material-symbols-outlined text-[24px]">campaign</span></div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight" id="modal-title">Create New Announcement</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Broadcast notices, circulars, or urgent alerts to students, faculty, or staff.</p>
+</div>
+</div>
+<button aria-label="Close dialog" class="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" id="btn-close-modal" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Form Body (Scrollable) -->
+<div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+<!-- Title Input -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5" for="announcement-title">Announcement Title <span class="text-error">*</span></label>
+<input class="w-full px-3.5 py-2.5 bg-surface-container-low rounded-xl border border-surface-container text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body-md" id="announcement-title" placeholder="e.g., Spring 2027 Mid-Term Exam Timetable Published" type="text" value="December Test Schedule &amp; Admit Card Distribution">
+</div>
+<!-- Target Audience Selector -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-2">Target Audience <span class="text-error">*</span></label>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="audience-selector">
+<button class="audience-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-label-md font-label-lg font-medium transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high border border-transparent" onclick="selectAudience(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">public</span>
+<span>All Users</span>
+</button>
+<button class="audience-btn active flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-label-md font-label-lg font-medium transition-all bg-primary-container text-on-primary border border-primary shadow-sm" onclick="selectAudience(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">school</span>
+<span>Students Only</span>
+</button>
+<button class="audience-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-label-md font-label-lg font-medium transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high border border-transparent" onclick="selectAudience(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">person_book</span>
+<span>Teachers</span>
+</button>
+<button class="audience-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-label-md font-label-lg font-medium transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high border border-transparent" onclick="selectAudience(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">group_work</span>
+<span>Specific Batches</span>
+</button>
+</div>
+</div>
+<!-- Priority & Category -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-2">Priority &amp; Category</label>
+<div class="flex flex-wrap gap-2" id="category-selector"><label class="cursor-pointer"><input class="sr-only peer" name="category" type="radio" value="general"><div class="px-3 py-1.5 rounded-full border border-surface-container bg-[#f0eef9] text-on-surface-variant font-label-md text-label-md peer-checked:bg-[#e4e1f5] peer-checked:border-[#c5c0e8] peer-checked:text-on-surface flex items-center gap-1.5 transition-all"><span class="w-2 h-2 rounded-full bg-outline"></span>General Notice</div></label><label class="cursor-pointer"><input class="sr-only peer" name="category" type="radio" value="urgent"><div class="px-3 py-1.5 rounded-full border border-[#fecaca] bg-[#fff1f2] text-[#991b1b] font-label-md text-label-md peer-checked:bg-[#ffe4e6] peer-checked:border-[#f87171] peer-checked:text-[#991b1b] flex items-center gap-1.5 transition-all"><span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>Urgent / Critical</div></label><label class="cursor-pointer"><input checked="" class="sr-only peer" name="category" type="radio" value="academic"><div class="px-3 py-1.5 rounded-full border border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1] font-label-md text-label-md peer-checked:bg-[#e0f2fe] peer-checked:border-[#0284c7] peer-checked:text-[#0369a1] flex items-center gap-1.5 transition-all shadow-sm"><span class="w-2 h-2 rounded-full bg-[#0284c7]"></span>Academic</div></label><label class="cursor-pointer"><input class="sr-only peer" name="category" type="radio" value="fee"><div class="px-3 py-1.5 rounded-full border border-[#fed7aa] bg-[#fff7ed] text-[#c2410c] font-label-md text-label-md peer-checked:bg-[#ffedd5] peer-checked:border-[#ea580c] peer-checked:text-[#9a3412] flex items-center gap-1.5 transition-all"><span class="w-2 h-2 rounded-full bg-[#f97316]"></span>Fee &amp; Billing</div></label><label class="cursor-pointer"><input class="sr-only peer" name="category" type="radio" value="event"><div class="px-3 py-1.5 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d] font-label-md text-label-md peer-checked:bg-[#dcfce7] peer-checked:border-[#16a34a] peer-checked:text-[#166534] flex items-center gap-1.5 transition-all"><span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>Campus Event</div></label></div>
+</div>
+<!-- Rich Text Toolbar & Announcement Message -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">Announcement Message <span class="text-error">*</span></label>
+<div class="rounded-xl border border-surface-container bg-surface-container-low overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+<!-- Toolbar -->
+<div class="px-3 py-2 border-b border-surface-container bg-surface-container-low flex items-center gap-1 flex-wrap">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Bold" type="button"><span class="material-symbols-outlined text-[18px]">format_bold</span></button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Italic" type="button"><span class="material-symbols-outlined text-[18px]">format_italic</span></button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Underline" type="button"><span class="material-symbols-outlined text-[18px]">format_underlined</span></button>
+<span class="w-px h-4 bg-surface-container mx-1"></span>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Bullet List" type="button"><span class="material-symbols-outlined text-[18px]">format_list_bulleted</span></button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Numbered List" type="button"><span class="material-symbols-outlined text-[18px]">format_list_numbered</span></button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Insert Link" type="button"><span class="material-symbols-outlined text-[18px]">link</span></button>
+<span class="w-px h-4 bg-surface-container mx-1"></span>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" title="Quote" type="button"><span class="material-symbols-outlined text-[18px]">format_quote</span></button>
+<span class="ml-auto text-on-surface-variant font-label-sm text-label-sm">Markdown supported</span>
+</div>
+<!-- Textarea -->
+<textarea class="w-full p-3.5 bg-transparent border-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none resize-none font-body-md" rows="4">Dear Students,
+
+The official schedule for the December Test cycle is now available. Admit cards can be collected from the administration office starting Monday morning.
+
+Key Instructions:
+1. Ensure your second-installment tuition fees are settled prior to card issuance.
+2. Carry valid student IDs along with your signed admit card to examination halls.
+3. For discrepancy reports, contact the exam cell before Friday.</textarea>
+</div>
+</div>
+<!-- Delivery: email only -->
+<div><label class="block font-label-md text-label-md text-on-surface font-semibold mb-2">Delivery</label><div class="flex items-center gap-3 p-3 rounded-xl bg-[#f0eef9] border border-[#e2def5]"><span class="material-symbols-outlined text-primary-container">mail</span><div class="min-w-0"><span class="block font-label-lg text-label-lg text-on-surface font-medium">Email</span><span class="block font-body-sm text-body-sm text-on-surface-variant">Sent to the email address of everyone in the audience</span></div></div></div>
+<!-- Attachments & Documents -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">Attachments &amp; Circulars</label>
+<div class="border-2 border-dashed border-[#bae6fd] rounded-xl p-4 text-center hover:border-[#0284c7] bg-[#f0f9ff]/70 hover:bg-[#e0f2fe]/50 transition-colors cursor-pointer"><div class="flex flex-col items-center gap-1.5"><div class="w-10 h-10 rounded-full bg-[#e0f2fe] flex items-center justify-center text-[#0284c7] mb-0.5"><span class="material-symbols-outlined text-[24px]">cloud_upload</span></div><p class="font-label-lg text-label-lg text-on-surface font-medium">Click to upload or drag &amp; drop files</p><p class="font-body-sm text-body-sm text-on-surface-variant">PDF, DOCX, or PNG/JPEG (Max file size: 10MB)</p></div></div>
+<!-- Sample Attached File -->
+<div class="mt-2 flex items-center justify-between px-3 py-2 rounded-lg bg-[#f0eef9] border border-[#e2def5] text-on-surface"><div class="flex items-center gap-2 truncate"><span class="material-symbols-outlined text-[20px] text-[#ea580c]">picture_as_pdf</span><span class="font-label-md text-label-md font-medium truncate">Test_Schedule_December.pdf</span><span class="px-2 py-0.5 rounded-full bg-[#ffe8dc] text-[#9a3412] font-label-sm text-label-sm">(1.4 MB)</span></div><button class="text-on-surface-variant hover:text-error transition-colors p-1" title="Remove attachment" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button></div>
+</div>
+<!-- Scheduling Options -->
+<div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container">
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-2">Publishing Schedule</label>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<label class="inline-flex items-center gap-2 cursor-pointer">
+<input checked="" class="text-primary-container focus:ring-primary" name="publishing_schedule" type="radio">
+<span class="font-label-md text-label-md text-on-surface font-medium">Publish Immediately</span>
+</label>
+<label class="inline-flex items-center gap-2 cursor-pointer">
+<input class="text-primary-container focus:ring-primary" name="publishing_schedule" type="radio">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Schedule for Later</span>
+</label>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span class="font-label-sm text-label-sm">Active immediately upon publishing</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 border-t border-surface-container bg-surface-container-lowest flex items-center justify-between sticky bottom-0 z-10">
+<button class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md font-medium transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+        Save as Draft
+      </button>
+<div class="flex items-center gap-2.5">
+<button class="px-4 py-2 rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md font-medium hover:bg-surface-dim transition-colors" id="btn-cancel-modal" type="button">
+          Cancel
+        </button>
+<button class="px-5 py-2 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-all shadow-sm flex items-center gap-1.5" id="btn-publish-announcement" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+          Publish Announcement
+        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Toast Feedback (Hidden by default) -->
+<div class="fixed bottom-6 right-6 z-[60] hidden items-center gap-3 px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-xl border border-surface-container transition-all" id="toast-feedback">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]">check_circle</span>
+<span class="font-label-md text-label-md font-medium" id="toast-text">Announcement published</span>
+</div>
+<script>
+  
+  // Modal open/close logic
+  const modal = document.getElementById('announcement-modal');
+  const btnClose = document.getElementById('btn-close-modal');
+  const btnCancel = document.getElementById('btn-cancel-modal');
+  const backdrop = document.getElementById('modal-backdrop');
+  const btnCreate = document.getElementById('btn-create-announcement');
+  const btnQuickCreate = document.getElementById('btn-quick-create-announcement');
+  const btnPublish = document.getElementById('btn-publish-announcement');
+  const toast = document.getElementById('toast-feedback');
+
+  function openModal() {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  if (btnCreate) btnCreate.addEventListener('click', openModal);
+  if (btnQuickCreate) btnQuickCreate.addEventListener('click', openModal);
+  if (btnClose) btnClose.addEventListener('click', closeModal);
+  if (btnCancel) btnCancel.addEventListener('click', closeModal);
+  if (backdrop) backdrop.addEventListener('click', closeModal);
+
+  // Audience selector pill toggle
+  function selectAudience(button) {
+    document.querySelectorAll('.audience-btn').forEach(btn => {
+      btn.classList.remove('bg-primary-container', 'text-on-primary', 'border-primary', 'shadow-sm', 'active');
+      btn.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border-transparent');
+    });
+    button.classList.add('bg-primary-container', 'text-on-primary', 'border-primary', 'shadow-sm', 'active');
+    button.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border-transparent');
+  }
+
+  // Publish confirmation toast
+  if (btnPublish) {
+    btnPublish.addEventListener('click', () => {
+      closeModal();
+      showToast('Announcement published');
+    });
+  }
+
+  const TXN={'OSQ-2026-00123':'TXN-48201937','OSQ-2026-00124':'JC-77310452','OSQ-2026-00125':'EP-90218834','OSQ-2026-00126':'TXN-48207781','OSQ-2026-00127':'JC-77314096'};
+  let currentRow=null;
+  const $=id=>document.getElementById(id);
+  function showToast(t){$('toast-text').textContent=t;toast.classList.remove('hidden');toast.classList.add('flex');setTimeout(()=>{toast.classList.add('hidden');toast.classList.remove('flex');},3500);}
+  function openReview(btn){
+    currentRow=btn.closest('.approval-row');
+    const r=currentRow;
+    const v=r.querySelector('.font-body-sm').textContent.trim();
+    $('rv-name').textContent=r.querySelector('.font-label-lg').textContent;
+    $('rv-voucher').textContent=v;
+    $('rv-amount').textContent=r.querySelector('.tabular-nums').textContent;
+    $('rv-method').textContent=r.querySelector('.rounded-full.px-2').textContent;
+    $('rv-txn').textContent=TXN[v]||'TXN-00000000';
+    cancelReject();
+    $('review-modal').classList.remove('hidden');$('review-modal').classList.add('flex');
+  }
+  function closeReview(){$('review-modal').classList.add('hidden');$('review-modal').classList.remove('flex');}
+  function startReject(){$('rv-reject-box').classList.remove('hidden');$('rv-note').classList.add('hidden');$('rv-actions').classList.add('hidden');$('rv-reject-actions').classList.remove('hidden');$('rv-reject-actions').classList.add('flex');$('rv-reason').focus();}
+  function cancelReject(){$('rv-reject-box').classList.add('hidden');$('rv-error').classList.add('hidden');$('rv-reason').value='';$('rv-note').classList.remove('hidden');$('rv-actions').classList.remove('hidden');$('rv-reject-actions').classList.add('hidden');$('rv-reject-actions').classList.remove('flex');}
+  function decide(status){
+    if(status==='rejected'&&!$('rv-reason').value.trim()){$('rv-error').classList.remove('hidden');return;}
+    const approved=status==='approved';
+    const box=currentRow.querySelector('.review-btn').parentElement;
+    box.innerHTML=approved?'<span class="px-2.5 py-1 rounded-full bg-secondary-container/50 text-secondary font-label-sm text-label-sm">Approved</span>':'<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">Rejected</span>';
+    currentRow.classList.add('opacity-75');
+    const c=$('pending-count');c.textContent=Math.max(0,+c.textContent-1);
+    closeReview();
+    showToast(approved?'Payment approved. Receipt created.':'Payment rejected. Student notified.');
+    if(!document.querySelector('.review-btn')){const e=document.createElement('div');e.className='p-space-lg text-center text-on-surface-variant font-body-md';e.textContent='All caught up. No payments are waiting for review.';$('approvals-list').appendChild(e);}
+  }
+  // Mobile sidebar
+  const sb=$('sidebar'),sbb=$('sidebar-backdrop');
+  function toggleSidebar(open){sb.classList.toggle('-translate-x-full',!open);sbb.classList.toggle('hidden',!open);}
+  $('btn-menu').addEventListener('click',()=>toggleSidebar(true));
+  sbb.addEventListener('click',()=>toggleSidebar(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeReview();toggleSidebar(false);}});
+  $('current-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+</script>
+
+
+<script>
+if(location.hash==='#login'){document.getElementById('login').classList.remove('hidden')}
+function doLogin(e){e.preventDefault();var a=document.getElementById('lg-email').value.trim(),p=document.getElementById('lg-pass').value;
+if(!a||!p){document.getElementById('lg-err').classList.remove('hidden');return false}
+document.getElementById('login').classList.add('hidden');return false}
+function showReset(on){document.getElementById('login-form').classList.toggle('hidden',on);document.getElementById('reset-form').classList.toggle('hidden',!on)}
+function doReset(e){e.preventDefault();document.getElementById('rs-ok').classList.remove('hidden');return false}
+function logout(){document.getElementById('login').classList.remove('hidden');document.getElementById('lg-pass').value='';showReset(false)}
+</script></body></html>
