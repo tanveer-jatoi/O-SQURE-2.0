@@ -11,6 +11,7 @@ async function recordAuditLog({
   req = null,
 }) {
   try {
+    const rawUserAgent = req ? req.get('user-agent') : null;
     await AuditLog.create({
       actorId,
       role,
@@ -20,7 +21,7 @@ async function recordAuditLog({
       before,
       after,
       ip: req ? req.ip || null : null,
-      userAgent: req ? req.get('user-agent') || null : null,
+      userAgent: rawUserAgent ? rawUserAgent.slice(0, 150) : null,
     });
   } catch (err) {
     console.error('[AUDIT_LOG_ERROR]', err.message);

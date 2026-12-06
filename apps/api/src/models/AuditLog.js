@@ -48,7 +48,7 @@ const auditLogSchema = new mongoose.Schema(
   }
 );
 
-auditLogSchema.index({ createdAt: -1 });
+auditLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 180 * 24 * 60 * 60 });
 auditLogSchema.index({ actorId: 1 });
 
 // Enforce append-only semantics at the Mongoose layer.

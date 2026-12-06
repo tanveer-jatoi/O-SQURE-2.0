@@ -30,20 +30,6 @@ router.post(
       const result = await scanAttendanceCode({ code: req.body.code });
       const todayCount = await Attendance.countDocuments({ date: result.date });
 
-      if (!result.alreadyMarked) {
-        await req.audit({
-          action: 'ATTENDANCE_SCANNED',
-          entityType: 'Attendance',
-          entityId: result.record._id,
-          after: {
-            personType: result.person.personType,
-            code: result.person.code,
-            status: result.status,
-            date: result.date,
-          },
-        });
-      }
-
       return res.status(result.alreadyMarked ? 200 : 201).json({
         ...result,
         todayCount,

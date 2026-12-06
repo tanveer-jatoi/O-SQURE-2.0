@@ -174,15 +174,6 @@ async function loginUser({ identifier, email, password, client = 'web', req }) {
 
   const { accessToken, rawRefreshToken } = await issueSessionTokens(user, null, req);
 
-  await recordAuditLog({
-    actorId: user._id,
-    role: user.role,
-    action: 'LOGIN_SUCCESS',
-    entityType: 'Auth',
-    entityId: user._id,
-    req,
-  });
-
   return {
     accessToken,
     rawRefreshToken,
@@ -255,14 +246,6 @@ async function logoutUser({ rawToken, req }) {
   if (existing && !existing.revokedAt) {
     existing.revokedAt = new Date();
     await existing.save();
-
-    await recordAuditLog({
-      actorId: existing.userId,
-      action: 'LOGOUT',
-      entityType: 'Auth',
-      entityId: existing.userId,
-      req,
-    });
   }
 }
 

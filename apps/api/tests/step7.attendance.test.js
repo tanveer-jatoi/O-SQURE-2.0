@@ -102,6 +102,9 @@ describe('Step 7: Attendance (scan, gate, markAbsent job, week view, correction)
       .set('Authorization', `Bearer ${token}`)
       .send({ code: 'NO-SUCH-ID' });
     expect(missingScan.status).toBe(404);
+
+    const scanAudit = await models.AuditLog.findOne({ action: 'ATTENDANCE_SCANNED' });
+    expect(scanAudit).toBeNull();
   });
 
   test('scanAttendanceCode marks late after officialCheckIn + graceMinutes and supports teachers', async () => {

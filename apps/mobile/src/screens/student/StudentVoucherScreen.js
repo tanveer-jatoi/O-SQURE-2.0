@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Modal,
   RefreshControl,
   ScrollView,
@@ -14,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../api/client';
+import { downloadAndSharePdf } from '../../api/pdf';
 import { colors, fonts, radii, spacing } from '../../theme';
 
 const PAYMENT_METHODS = [
@@ -58,6 +60,18 @@ export function StudentVoucherScreen({ navigation }) {
   const [method, setMethod] = useState('jazzcash');
   const [transactionId, setTransactionId] = useState('');
   const [formError, setFormError] = useState('');
+  const [downloadingId, setDownloadingId] = useState(null);
+
+  async function handleDownloadPdf(id, apiPath, filename) {
+    setDownloadingId(id);
+    try {
+      await downloadAndSharePdf(apiPath, filename);
+    } catch (err) {
+      Alert.alert('Download failed', err?.message || 'Could not download PDF.');
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   const vouchersQuery = useQuery({
     queryKey: ['me-vouchers'],
@@ -232,11 +246,33 @@ export function StudentVoucherScreen({ navigation }) {
                   </View>
                 )}
 
-                {payable && (
-                  <TouchableOpacity style={styles.payBtn} onPress={() => openPayModal(v)}>
-                    <Text style={styles.payBtnText}>Pay Now</Text>
+                <View style={styles.cardActions}>
+                  {payable && (
+                    <TouchableOpacity style={[styles.payBtn, { flex: 1 }]} onPress={() => openPayModal(v)}>
+                      <Text style={styles.payBtnText}>Pay Now</Text>
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity
+                    style={[styles.pdfBtn, !payable && { flex: 1 }]}
+                    disabled={downloadingId === v._id}
+                    onPress={() =>
+                      handleDownloadPdf(
+                        v._id,
+                        `/me/vouchers/${v._id}/pdf`,
+                        `voucher-${v.voucherNo || v.month}.pdf`
+                      )
+                    }
+                  >
+                    {downloadingId === v._id ? (
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    ) : (
+                      <>
+                        <Ionicons name="download-outline" size={16} color={colors.primary} />
+                        <Text style={styles.pdfBtnText}>PDF</Text>
+                      </>
+                    )}
                   </TouchableOpacity>
-                )}
+                </View>
               </View>
             );
           })
@@ -260,6 +296,26 @@ export function StudentVoucherScreen({ navigation }) {
                   {r.paymentId.transactionId ? ` • Txn: ${r.paymentId.transactionId}` : ''}
                 </Text>
               ) : null}
+              <TouchableOpacity
+                style={[styles.pdfBtn, { marginTop: spacing.sm }]}
+                disabled={downloadingId === r._id}
+                onPress={() =>
+                  handleDownloadPdf(
+                    r._id,
+                    `/me/receipts/${r._id}/pdf`,
+                    `receipt-${r.receiptNo || r._id}.pdf`
+                  )
+                }
+              >
+                {downloadingId === r._id ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <>
+                    <Ionicons name="download-outline" size={16} color={colors.primary} />
+                    <Text style={styles.pdfBtnText}>Download PDF</Text>
+                  </>
+                )}
+              </TouchableOpacity>
             </View>
           ))
         )}
@@ -408,7 +464,6 @@ const styles = StyleSheet.create({
   badgeSmall: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.full },
   badgeSmallText: { fontFamily: fonts.bold, fontSize: 10 },
   payBtn: {
-    marginTop: spacing.md,
     backgroundColor: colors.primary,
     borderRadius: radii.md,
     paddingVertical: 12,
@@ -485,4 +540,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   submitBtnText: { fontFamily: fonts.semiBold, fontSize: 15, color: colors.surface },
+  cardActions: { flexDirection: 'row', gap: 10, marginTop: spacing.md },
+  pdfBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radii.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  pdfBtnText: { fontFamily: fonts.semiBold, fontSize: 14, color: colors.primary },
 });

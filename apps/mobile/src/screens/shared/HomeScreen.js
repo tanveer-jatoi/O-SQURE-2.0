@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { getLastSeenNoticeAt } from '../../auth/storage';
 import { STUDENT_TILES, TEACHER_TILES } from '../../config/tiles';
 import { HomeHeader } from '../../components/HomeHeader';
 import { colors, fonts, radii, spacing } from '../../theme';
@@ -41,7 +42,16 @@ export function HomeScreen({ navigation }) {
     queryFn: () => apiRequest('/me/home'),
   });
 
+  const lastSeenQuery = useQuery({
+    queryKey: ['last-seen-notice'],
+    queryFn: () => getLastSeenNoticeAt(),
+  });
+
   const data = homeQuery.data;
+  const hasUnread = Boolean(
+    data?.latestAnnouncementDate &&
+      (!lastSeenQuery.data || new Date(data.latestAnnouncementDate) > new Date(lastSeenQuery.data))
+  );
   const tiles = (isTeacher ? TEACHER_TILES : STUDENT_TILES).filter((t) => t.enabled);
 
   const displayName = data?.name || user?.fullName || '';
@@ -52,11 +62,19 @@ export function HomeScreen({ navigation }) {
   const attMeta = ATTENDANCE_LABELS[data?.todayAttendanceStatus || 'not_marked'] || ATTENDANCE_LABELS.not_marked;
 
   function handleTilePress(tileKey) {
-    if (tileKey === 'NoticeBoard') {
-      navigation.navigate('Notification');
-      return;
-    }
-    navigation.navigate('Notification');
+    const routeMap = {
+      NoticeBoard: 'Notification',
+      Voucher: 'Voucher',
+      Attendance: 'Attendance',
+      Support: 'Support',
+      FAQ: 'FAQ',
+      MyBatches: 'TeacherBatches',
+      MyStudents: 'TeacherStudents',
+      Marks: 'Marks',
+      MyAttendance: 'Attendance',
+      MySalary: 'TeacherSalary',
+    };
+    navigation.navigate(routeMap[tileKey] || 'Notification');
   }
 
   return (
@@ -64,7 +82,7 @@ export function HomeScreen({ navigation }) {
       <HomeHeader
         name={displayName}
         code={displayCode}
-        hasUnread={Boolean(data?.latestAnnouncementDate)}
+        hasUnread={hasUnread}
         onPressBell={() => navigation.navigate('Notification')}
       />
 

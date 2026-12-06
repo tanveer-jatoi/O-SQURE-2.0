@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 const ACCESS_KEY = 'osqure_access_token';
 const REFRESH_KEY = 'osqure_refresh_token';
 const USER_KEY = 'osqure_user';
+const NOTICE_SEEN_KEY = 'osqure_notice_seen_at';
 
 export async function getStoredTokens() {
   const [accessToken, refreshToken] = await Promise.all([
@@ -40,4 +41,13 @@ export async function clearSessionStorage() {
     SecureStore.deleteItemAsync(REFRESH_KEY),
     SecureStore.deleteItemAsync(USER_KEY),
   ]);
+}
+
+export async function getLastSeenNoticeAt() {
+  return SecureStore.getItemAsync(NOTICE_SEEN_KEY);
+}
+
+export async function setLastSeenNoticeAt(isoString) {
+  if (!isoString) return;
+  await SecureStore.setItemAsync(NOTICE_SEEN_KEY, String(isoString));
 }

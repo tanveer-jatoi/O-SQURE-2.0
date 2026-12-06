@@ -9,6 +9,10 @@ const API_URL = (
   process.env.EXPO_PUBLIC_API_URL || 'http://192.168.18.203:4000/api/v1'
 ).replace(/\/$/, '');
 
+export function getApiUrl() {
+  return API_URL;
+}
+
 let onSessionExpiredHandler = null;
 let refreshPromise = null;
 

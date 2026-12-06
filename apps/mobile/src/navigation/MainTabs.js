@@ -5,10 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { ScreenPlaceholder } from '../components/ScreenPlaceholder';
+import { getLastSeenNoticeAt } from '../auth/storage';
 import { MyQrModal } from '../components/MyQrModal';
 import { HomeScreen } from '../screens/shared/HomeScreen';
+import { NoticeBoardScreen } from '../screens/shared/NoticeBoardScreen';
 import { ProfileScreen } from '../screens/shared/ProfileScreen';
+import { StudentProgressScreen } from '../screens/student/StudentProgressScreen';
+import { TeacherMarksScreen } from '../screens/teacher/TeacherMarksScreen';
 import { colors, fonts, radii } from '../theme';
 
 const Tab = createBottomTabNavigator();
@@ -26,6 +29,17 @@ export function MainTabs() {
     queryKey: ['me-home'],
     queryFn: () => apiRequest('/me/home'),
   });
+
+  const lastSeenQuery = useQuery({
+    queryKey: ['last-seen-notice'],
+    queryFn: () => getLastSeenNoticeAt(),
+  });
+
+  const latestNotice = homeQuery.data?.latestAnnouncementDate;
+  const lastSeen = lastSeenQuery.data;
+  const hasUnread = Boolean(
+    latestNotice && (!lastSeen || new Date(latestNotice) > new Date(lastSeen))
+  );
 
   const qrCode = isTeacher
     ? homeQuery.data?.employeeId || ''
@@ -55,15 +69,10 @@ export function MainTabs() {
       >
         <Tab.Screen name="Home" component={HomeScreen} />
 
-        <Tab.Screen name={isTeacher ? 'Marks' : 'Progress'}>
-          {() => (
-            <ScreenPlaceholder
-              title={isTeacher ? 'Marks' : 'Progress'}
-              subtitle="Marks and progress will be wired in Steps M5–M6."
-              icon="stats-chart-outline"
-            />
-          )}
-        </Tab.Screen>
+        <Tab.Screen
+          name={isTeacher ? 'Marks' : 'Progress'}
+          component={isTeacher ? TeacherMarksScreen : StudentProgressScreen}
+        />
 
         <Tab.Screen
           name="QR"
@@ -82,15 +91,19 @@ export function MainTabs() {
           }}
         />
 
-        <Tab.Screen name="Notification">
-          {() => (
-            <ScreenPlaceholder
-              title="Notifications"
-              subtitle="Notice board and announcements will be wired in Step M5."
-              icon="notifications-outline"
-            />
-          )}
-        </Tab.Screen>
+        <Tab.Screen
+          name="Notification"
+          component={NoticeBoardScreen}
+          options={{
+            tabBarBadge: hasUnread ? '' : undefined,
+            tabBarBadgeStyle: {
+              backgroundColor: colors.peach,
+              minWidth: 10,
+              maxHeight: 10,
+              borderRadius: 5,
+            },
+          }}
+        />
 
         <Tab.Screen name="Profile" component={ProfileScreen} />
       </Tab.Navigator>

@@ -115,11 +115,29 @@ describe('Step 1: Health, Models, Indexes, Counters, and seedAdmin', () => {
     const userIndexes = await models.User.collection.indexes();
     const studentIndexes = await models.Student.collection.indexes();
     const voucherIndexes = await models.FeeVoucher.collection.indexes();
+    const auditIndexes = await models.AuditLog.collection.indexes();
 
     expect(userIndexes.some((idx) => idx.key.email === 1 && idx.unique)).toBe(true);
     expect(studentIndexes.some((idx) => idx.key.rollNo === 1 && idx.unique)).toBe(true);
     expect(
       voucherIndexes.some((idx) => idx.key.studentId === 1 && idx.key.month === 1 && idx.unique)
     ).toBe(true);
+    expect(
+      auditIndexes.some(
+        (idx) => idx.key.createdAt === 1 && idx.expireAfterSeconds === 180 * 24 * 60 * 60
+      )
+    ).toBe(true);
+  });
+
+  test('recordAuditLog truncates userAgent to 150 characters', async () => {
+    const { recordAuditLog } = require('../src/middleware/audit');
+    const longUa = 'A'.repeat(250);
+    await recordAuditLog({
+      action: 'TEST_UA_TRUNCATION',
+      entityType: 'System',
+      req: { ip: '127.0.0.1', get: () => longUa },
+    });
+    const saved = await models.AuditLog.findOne({ action: 'TEST_UA_TRUNCATION' }).lean();
+    expect(saved.userAgent).toHaveLength(150);
   });
 });
