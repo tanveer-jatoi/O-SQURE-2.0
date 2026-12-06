@@ -1,8 +1,21 @@
-# Osqure for Education: Final Build Blueprint (Admin Web first)
+# Osqure for Education: Backend Blueprint (database, API, rules)
 
 Version 1.0 (final, locked) · Date: 3 December 2026
 
-This document is the single source of truth for the backend and the Admin Web. The look and feel is in `02-DESIGN.md`. If something is not written here, keep it simple and ask before adding it.
+This document is the reference for the database, API and business rules. The Admin Web is already built. The mobile app is described in `MOBILE-APP-SPEC.md`. If something is not written here, keep it simple and ask before adding it. **If this file and `AGENTS.md` disagree, `AGENTS.md` wins.**
+
+---
+
+## CHANGES SINCE v1.0 (these win over anything written further down)
+
+1. **Teacher on the Admin Web has FIXED access** (no "Can access" checkboxes): edit own profile (phone, address, password), see own assigned batches, see the students of those batches, give marks (for example 35 out of 100) and see marks. Nothing else. The "Can access" checkboxes apply only to extra admin users (for example an accountant). Section 5 below is superseded for teachers.
+2. **Marks is a v1 module.** Collection `marks { studentId, batchId, title, totalMarks (default 100), obtainedMarks, date, enteredBy, updatedBy }`, unique (studentId, batchId, title, date). Admin can create, edit and delete any entry. A teacher can create and edit entries only for own batches and only own entries, and cannot delete.
+3. **Students never log in on the Admin Web.** App login is `POST /auth/login { identifier, password, client }` with `client: "web"` (admin and teacher only) or `"app"` (student by roll number, teacher by email or employee ID). `users.loginId` = roll number for students. The admin creates or resets the app login from the student profile (temporary password shown once, `mustChangePassword`). Student and teacher self-service endpoints are under `/me/*` and `/teacher/*` (see `MOBILE-APP-SPEC.md`).
+4. **Email provider is Gmail SMTP via nodemailer** (`EMAIL_PROVIDER=gmail`, `EMAIL_USER`, `EMAIL_APP_PASSWORD`, `EMAIL_FROM`). Only password reset and password changed emails are sent. Resend and Brevo (section 3) remain optional for later.
+5. **Roll numbers:** new students use the series `OSQ-0001` (4 digits that grow naturally); imported students keep their old IDs exactly.
+6. **Audit log:** TTL index deletes entries after 180 days; log only the important actions (see `AGENTS.md` section 6), never QR scans.
+7. **Security Standard (see `AGENTS.md` section 6):** Argon2id with a pepper, strong password policy, admin-only TOTP MFA. Passwords are never hashed with SHA-256; SHA-256 is used only for long random tokens.
+8. **Hidden in v1:** Timetable, Leave Requests, Reports. Student has only a **Parent name** (no parent phone, no parent login).
 
 ---
 
@@ -49,7 +62,7 @@ npm i react-router-dom @tanstack/react-query recharts qrcode react-hook-form zod
 npm i -D tailwindcss@3 postcss autoprefixer @tailwindcss/forms @tailwindcss/container-queries
 ```
 
-- Use `reference/tailwind.config.js` as the Tailwind config (already contains the approved colours).
+- Tailwind is configured in `apps/admin-web` (already built with the approved colours).
 - Import fonts locally in `src/main.jsx`: `@fontsource/inter/400.css`, `/500.css`, `/600.css`, `/700.css`, and `material-symbols/outlined.css`. Do **not** add any `<link>` or `<script>` to Google Fonts or `cdn.tailwindcss.com`.
 - Use `fetch` (small wrapper) for API calls. TanStack Query with `refetchInterval: 30000` on dashboard and list pages.
 
@@ -58,7 +71,7 @@ npm i -D tailwindcss@3 postcss autoprefixer @tailwindcss/forms @tailwindcss/cont
 ```
 osquare/
   package.json            (workspaces: apps/*)
-  docs/                   (these .md files)
+  AGENTS.md, BACKEND-BLUEPRINT.md, MOBILE-APP-SPEC.md, reference/   (project root)
   apps/
     api/
       src/
@@ -78,7 +91,7 @@ osquare/
       .env.example
     admin-web/
       public/             osqure-logo.svg, favicon
-      src/                (see 02-DESIGN.md for pages and components)
+      src/                (already built)
 ```
 
 ## 5. Users, roles and "Can access" permissions
@@ -227,12 +240,12 @@ Atlas databases: `osquare_dev`, `osquare_prod`. Tests use `mongodb-memory-server
 | 2 | Auth: login, lockout, refresh rotation + reuse detection, logout, me, forgot/reset password (email adapter), change password | Jest + Supertest cover each happy and failure path |
 | 3 | `requireRole`, `requirePermission`, append-only audit middleware, error handler, rate limits | unauthorised access tests pass |
 | 4 | CRUD APIs: users (with permissions), students (with `next-roll-no`), teachers, courses, batches, enrollments, settings + `importStudents.js` | import dry-run and real run tested with the template CSV |
-| 5 | Admin Web shell: Vite + local Tailwind, login, forgot/reset pages, layout (sidebar + header), protected routes, permission-aware menu | matches `02-DESIGN.md`; no CDN requests in the network tab |
+| 5 | Admin Web shell: Vite + local Tailwind, login, forgot/reset pages, layout (sidebar + header), protected routes, permission-aware menu | built; no CDN requests in the network tab |
 | 6 | Pages: Students (list, add/edit form with Parent name, profile, **Print QR card**), Teachers, Batches (+courses), Users ("Can access" form) | works against Atlas |
 | 7 | Attendance: `/attendance/scan`, `/gate` page, absent job, week view page, manual correction | scanner typing + Enter marks attendance; second scan says "Already marked" |
 | 8 | Fees: vouchers job, generate button, record payment (transaction), approvals list, receipts and voucher PDF, late-fine job | a payment and its receipt are created atomically |
 | 9 | Salary page and `salaryPayments` | numbers match the rules in 7.3 |
-| 10 | Dashboard with real data and 30 s refresh | every card and chart from `02-DESIGN.md` is live |
+| 10 | Dashboard with real data and 30 s refresh | every card and chart is live |
 | 11 | Announcements, Audit Logs page, Settings page | |
 | 12 | Hardening, production env, deploy, weekly `mongodump` backup instructions | security checklist reviewed |
 | Phase 2 | Mobile app (Expo React Native) for student and teacher, same `/api/v1` | after the web is stable |
