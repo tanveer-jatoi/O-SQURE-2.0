@@ -224,7 +224,7 @@ describe('Step 4: Users, Settings, Students, Teachers, Courses, Batches, Enrollm
   test('importStudents.js supports --dry-run and real import with template CSV', async () => {
     const templatePath = path.resolve(
       __dirname,
-      '../../../docs/reference/students-import-template.csv'
+      '../../../reference/students-import-template.csv'
     );
     const templateCsv = fs.readFileSync(templatePath, 'utf8');
 

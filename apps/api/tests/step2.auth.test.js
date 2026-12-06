@@ -162,6 +162,8 @@ describe('Step 2: Auth (login, lockout, refresh rotation & reuse, logout, me, fo
     // Mock fetch to verify Resend HTTP adapter when EMAIL_API_KEY is set
     const originalFetch = global.fetch;
     const originalKey = env.emailApiKey;
+    const originalProvider = env.emailProvider;
+    env.emailProvider = 'resend';
     env.emailApiKey = 're_test_key';
     let capturedEmailBody = null;
     global.fetch = jest.fn(async (_url, opts) => {
@@ -216,6 +218,7 @@ describe('Step 2: Auth (login, lockout, refresh rotation & reuse, logout, me, fo
     } finally {
       global.fetch = originalFetch;
       env.emailApiKey = originalKey;
+      env.emailProvider = originalProvider;
     }
 
     // Expired reset token must be rejected

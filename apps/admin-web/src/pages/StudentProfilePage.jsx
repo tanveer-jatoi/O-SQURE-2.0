@@ -1,14 +1,20 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api.js';
+import { useToast } from '../context/ToastContext.jsx';
 import { formatDate, formatPkr } from '../lib/formatters.js';
 import { StatusBadge } from '../components/StatusBadge.jsx';
+import { Modal } from '../components/Modal.jsx';
 import { QrCardPrintModal } from '../components/QrCardPrintModal.jsx';
 
 export function StudentProfilePage() {
   const { id } = useParams();
+  const { showToast } = useToast();
+  const queryClient = useQueryClient();
   const [qrOpen, setQrOpen] = useState(false);
+  const [tempCreds, setTempCreds] = useState(null);
+  const [appBusy, setAppBusy] = useState(false);
 
   const profileQuery = useQuery({
     queryKey: ['student', id],
@@ -40,7 +46,41 @@ export function StudentProfilePage() {
     );
   }
 
-  const { student, enrollments = [] } = profileQuery.data;
+  const { student, enrollments = [], appLogin = { exists: false } } = profileQuery.data;
+
+  async function handleCreateOrResetAppLogin(action) {
+    setAppBusy(true);
+    try {
+      const endpoint =
+        action === 'create'
+          ? `/students/${id}/app-login`
+          : `/students/${id}/app-login/reset`;
+      const res = await apiFetch(endpoint, { method: 'POST' });
+      setTempCreds({
+        loginId: res.loginId,
+        temporaryPassword: res.temporaryPassword,
+      });
+      queryClient.invalidateQueries({ queryKey: ['student', id] });
+    } catch (err) {
+      showToast(err.message || 'Unable to update app login.');
+    } finally {
+      setAppBusy(false);
+    }
+  }
+
+  async function handleDisableAppLogin() {
+    if (!window.confirm('Disable mobile app login for this student?')) return;
+    setAppBusy(true);
+    try {
+      await apiFetch(`/students/${id}/app-login/disable`, { method: 'POST' });
+      showToast('App login disabled.');
+      queryClient.invalidateQueries({ queryKey: ['student', id] });
+    } catch (err) {
+      showToast(err.message || 'Unable to disable app login.');
+    } finally {
+      setAppBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -111,18 +151,71 @@ export function StudentProfilePage() {
           </dl>
         </div>
 
-        <div className="rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
-          <h3 className="font-headline-md text-headline-md text-on-surface">Discount</h3>
-          <p className="mt-3 text-body-md font-medium text-on-surface">
-            {student.discount?.type === 'none' || !student.discount?.type
-              ? 'No discount'
-              : student.discount.type === 'percent'
-                ? `${student.discount.value}% off`
-                : `${formatPkr(student.discount.value)} off`}
-          </p>
-          {student.discount?.reason && (
-            <p className="mt-1 text-body-sm text-on-surface-variant">{student.discount.reason}</p>
-          )}
+        <div className="space-y-6">
+          <div className="rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
+            <h3 className="font-headline-md text-headline-md text-on-surface">Discount</h3>
+            <p className="mt-3 text-body-md font-medium text-on-surface">
+              {student.discount?.type === 'none' || !student.discount?.type
+                ? 'No discount'
+                : student.discount.type === 'percent'
+                  ? `${student.discount.value}% off`
+                  : `${formatPkr(student.discount.value)} off`}
+            </p>
+            {student.discount?.reason && (
+              <p className="mt-1 text-body-sm text-on-surface-variant">{student.discount.reason}</p>
+            )}
+          </div>
+
+          <div className="rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline-md text-headline-md text-on-surface">Mobile App Login</h3>
+              <StatusBadge
+                status={
+                  !appLogin.exists
+                    ? 'draft'
+                    : appLogin.status === 'active'
+                      ? 'active'
+                      : 'disabled'
+                }
+                label={!appLogin.exists ? 'Not created' : appLogin.status}
+              />
+            </div>
+            <p className="mt-2 font-mono text-body-sm text-on-surface-variant">
+              Roll No ID: {student.rollNo}
+            </p>
+
+            <div className="mt-4 flex flex-col gap-2">
+              {(!appLogin.exists || appLogin.status !== 'active') ? (
+                <button
+                  type="button"
+                  disabled={appBusy}
+                  onClick={() => handleCreateOrResetAppLogin('create')}
+                  className="w-full rounded-lg bg-primary-container px-4 py-2 text-label-lg font-medium text-white hover:opacity-90 disabled:opacity-60"
+                >
+                  Create app login
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={appBusy}
+                    onClick={() => handleCreateOrResetAppLogin('reset')}
+                    className="w-full rounded-lg border border-outline-variant bg-white px-4 py-2 text-label-lg text-on-surface hover:bg-surface-container-high disabled:opacity-60"
+                  >
+                    Reset app password
+                  </button>
+                  <button
+                    type="button"
+                    disabled={appBusy}
+                    onClick={handleDisableAppLogin}
+                    className="w-full rounded-lg border border-error/40 px-4 py-2 text-label-lg text-error hover:bg-error-container/40 disabled:opacity-60"
+                  >
+                    Disable app login
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -173,6 +266,46 @@ export function StudentProfilePage() {
         ]}
         title={`QR Card — ${student.rollNo}`}
       />
+
+      <Modal
+        isOpen={Boolean(tempCreds)}
+        onClose={() => setTempCreds(null)}
+        title="App Login Credentials"
+        subtitle="Shown once. Copy and share this temporary password with the student."
+      >
+        {tempCreds && (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-surface-container-low p-4 font-mono text-body-md text-on-surface">
+              <p>Roll Number: {tempCreds.loginId}</p>
+              <p className="mt-1 text-[16px] font-bold text-primary">
+                Temporary Password: {tempCreds.temporaryPassword}
+              </p>
+            </div>
+            <p className="text-body-sm text-on-surface-variant">
+              The student will be required to set a new password on their first login.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(tempCreds.temporaryPassword);
+                  showToast('Password copied.');
+                }}
+                className="rounded-lg border border-outline-variant bg-white px-4 py-2 text-label-lg"
+              >
+                Copy Password
+              </button>
+              <button
+                type="button"
+                onClick={() => setTempCreds(null)}
+                className="rounded-lg bg-primary-container px-4 py-2 text-label-lg font-medium text-white"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

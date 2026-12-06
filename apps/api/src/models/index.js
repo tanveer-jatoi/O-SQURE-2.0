@@ -16,6 +16,7 @@ const EmailLog = require('./EmailLog');
 const AuditLog = require('./AuditLog');
 const Counter = require('./Counter');
 const Setting = require('./Setting');
+const Mark = require('./Mark');
 
 module.exports = {
   User,
@@ -36,4 +37,5 @@ module.exports = {
   AuditLog,
   Counter,
   Setting,
+  Mark,
 };

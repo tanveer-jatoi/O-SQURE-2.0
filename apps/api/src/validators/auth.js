@@ -2,10 +2,16 @@ const { z } = require('zod');
 
 const loginSchema = z
   .object({
-    email: z.string().trim().email('Valid email is required'),
+    identifier: z.string().trim().min(1).optional(),
+    email: z.string().trim().email('Valid email is required').optional(),
     password: z.string().min(1, 'Password is required'),
+    client: z.enum(['web', 'app']).default('web'),
   })
-  .strict();
+  .strict()
+  .refine((data) => Boolean(data.identifier || data.email), {
+    message: 'Identifier or email is required',
+    path: ['identifier'],
+  });
 
 const forgotPasswordSchema = z
   .object({

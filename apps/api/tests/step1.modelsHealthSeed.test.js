@@ -108,9 +108,9 @@ describe('Step 1: Health, Models, Indexes, Counters, and seedAdmin', () => {
     await expect(models.AuditLog.deleteOne({ _id: log._id })).rejects.toThrow(/append-only/i);
   });
 
-  test('All 18 Mongoose models and their indexes are initialized', async () => {
+  test('All 19 Mongoose models and their indexes are initialized', async () => {
     const modelNames = Object.keys(models);
-    expect(modelNames).toHaveLength(18);
+    expect(modelNames).toHaveLength(19);
 
     const userIndexes = await models.User.collection.indexes();
     const studentIndexes = await models.Student.collection.indexes();

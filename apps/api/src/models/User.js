@@ -10,9 +10,14 @@ const userSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: true,
       trim: true,
       lowercase: true,
+      default: undefined,
+    },
+    loginId: {
+      type: String,
+      trim: true,
+      default: undefined,
     },
     phone: {
       type: String,
@@ -68,7 +73,11 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ email: 1 }, { unique: true, sparse: true });
+userSchema.index(
+  { loginId: 1 },
+  { unique: true, sparse: true, collation: { locale: 'en', strength: 2 } }
+);
 userSchema.index({ phone: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('User', userSchema);

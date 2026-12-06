@@ -7,11 +7,22 @@ const authService = require('../services/auth');
 
 async function login(req, res, next) {
   try {
+    const client = req.body.client || 'web';
     const result = await authService.loginUser({
+      identifier: req.body.identifier,
       email: req.body.email,
       password: req.body.password,
+      client,
       req,
     });
+
+    if (client === 'app') {
+      return res.status(200).json({
+        accessToken: result.accessToken,
+        refreshToken: result.rawRefreshToken,
+        user: result.user,
+      });
+    }
 
     res.cookie(REFRESH_COOKIE_NAME, result.rawRefreshToken, getRefreshCookieOptions());
     return res.status(200).json({
@@ -24,9 +35,18 @@ async function login(req, res, next) {
 }
 
 async function refresh(req, res, next) {
+  const isApp = req.body?.client === 'app' || Boolean(req.body?.refreshToken);
   try {
-    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    const rawToken = isApp ? req.body?.refreshToken : req.cookies?.[REFRESH_COOKIE_NAME];
     const result = await authService.rotateRefreshToken({ rawToken, req });
+
+    if (isApp) {
+      return res.status(200).json({
+        accessToken: result.accessToken,
+        refreshToken: result.rawRefreshToken,
+        user: result.user,
+      });
+    }
 
     res.cookie(REFRESH_COOKIE_NAME, result.rawRefreshToken, getRefreshCookieOptions());
     return res.status(200).json({
@@ -34,16 +54,21 @@ async function refresh(req, res, next) {
       user: result.user,
     });
   } catch (err) {
-    res.clearCookie(REFRESH_COOKIE_NAME, getClearCookieOptions());
+    if (!isApp) {
+      res.clearCookie(REFRESH_COOKIE_NAME, getClearCookieOptions());
+    }
     return next(err);
   }
 }
 
 async function logout(req, res, next) {
   try {
-    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    const isApp = req.body?.client === 'app' || Boolean(req.body?.refreshToken);
+    const rawToken = isApp ? req.body?.refreshToken : req.cookies?.[REFRESH_COOKIE_NAME];
     await authService.logoutUser({ rawToken, req });
-    res.clearCookie(REFRESH_COOKIE_NAME, getClearCookieOptions());
+    if (!isApp) {
+      res.clearCookie(REFRESH_COOKIE_NAME, getClearCookieOptions());
+    }
     return res.status(200).json({ message: 'Logged out' });
   } catch (err) {
     return next(err);

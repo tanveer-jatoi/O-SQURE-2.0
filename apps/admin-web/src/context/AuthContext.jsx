@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const data = await apiFetch('/auth/login', {
       method: 'POST',
-      body: { email, password },
+      body: { identifier: email, password, client: 'web' },
       skipAuthRefresh: true,
     });
 

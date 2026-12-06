@@ -103,3 +103,4 @@ Source documents (all in the project root): `BACKEND-BLUEPRINT.md` (database, AP
 ## 11. Not in v1 (do not build unless I ask)
 
 Parent role/login, GPS, rotating QR, device lock, push/SMS/WhatsApp, announcement or voucher emails, file uploads, timetable page, leave-request workflow, reports page, WebSockets, "Sign in with Google", invite-by-email flow, iPhone release.
+- **Language:** Write everything in simple, clear English: replies, explanations, code, comments, commit messages and docs. I am a software engineering student, so use short sentences and plain words and avoid unnecessary jargon.

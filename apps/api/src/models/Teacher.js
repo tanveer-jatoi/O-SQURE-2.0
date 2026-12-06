@@ -23,6 +23,11 @@ const teacherSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    address: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     cnicEncrypted: {
       type: String,
       default: null,

@@ -3,7 +3,7 @@ const AppError = require('../utils/appError');
 const { hashPassword, verifyPassword } = require('../utils/hash');
 const { sha256, generateRandomToken, generateFamilyId } = require('../utils/crypto');
 const { signAccessToken, REFRESH_TOKEN_TTL_MS } = require('../utils/tokens');
-const { User, RefreshToken, PasswordReset } = require('../models');
+const { User, Teacher, RefreshToken, PasswordReset } = require('../models');
 const { recordAuditLog } = require('../middleware/audit');
 const { sendPasswordResetEmail, sendPasswordChangedEmail } = require('./email');
 
@@ -15,7 +15,8 @@ function serializeUser(user) {
   return {
     id: user._id.toString(),
     fullName: user.fullName,
-    email: user.email,
+    email: user.email || null,
+    loginId: user.loginId || null,
     phone: user.phone || null,
     role: user.role,
     permissions: user.permissions || [],
@@ -42,15 +43,52 @@ async function issueSessionTokens(user, familyId, req) {
   return { accessToken, rawRefreshToken };
 }
 
-async function loginUser({ email, password, req }) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
+async function findUserForLogin({ rawIdentifier, client }) {
+  const trimmed = String(rawIdentifier || '').trim();
+  const lower = trimmed.toLowerCase();
+
+  if (client === 'web') {
+    const user = await User.findOne({ email: lower }).select('+passwordHash');
+    if (!user || user.role === 'student') return null;
+    return user;
+  }
+
+  // client === 'app': student (loginId = rollNo) or teacher (email or employeeId)
+  const byLoginId = await User.findOne({ loginId: trimmed })
+    .collation({ locale: 'en', strength: 2 })
+    .select('+passwordHash');
+  if (byLoginId && byLoginId.role === 'student') {
+    return byLoginId;
+  }
+
+  const byEmail = await User.findOne({ email: lower }).select('+passwordHash');
+  if (byEmail && byEmail.role === 'teacher') {
+    return byEmail;
+  }
+
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const teacher = await Teacher.findOne({ employeeId: new RegExp(`^${escaped}$`, 'i') })
+    .select('userId')
+    .lean();
+  if (teacher) {
+    const byTeacherId = await User.findById(teacher.userId).select('+passwordHash');
+    if (byTeacherId && byTeacherId.role === 'teacher') {
+      return byTeacherId;
+    }
+  }
+
+  return null;
+}
+
+async function loginUser({ identifier, email, password, client = 'web', req }) {
+  const rawIdentifier = (identifier || email || '').trim();
+  const user = await findUserForLogin({ rawIdentifier, client });
 
   if (!user) {
     await recordAuditLog({
       action: 'LOGIN_FAILED',
       entityType: 'Auth',
-      after: { email: normalizedEmail, reason: 'USER_NOT_FOUND' },
+      after: { identifier: rawIdentifier.toLowerCase(), client, reason: 'USER_NOT_FOUND' },
       req,
     });
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');

@@ -48,10 +48,17 @@ const forgotPasswordEmailLimiter = createLimiter({
   message: 'Too many password reset requests for this email. Please try again later.',
 });
 
+const paymentSubmitLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many payment submissions. Please try again later.',
+});
+
 module.exports = {
   createLimiter,
   apiLimiter,
   authLimiter,
   forgotPasswordIpLimiter,
   forgotPasswordEmailLimiter,
+  paymentSubmitLimiter,
 };

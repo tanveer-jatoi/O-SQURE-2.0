@@ -1,11 +1,13 @@
 const express = require('express');
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const auth = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
 const requirePermission = require('../middleware/requirePermission');
 const validate = require('../middleware/validate');
 const AppError = require('../utils/appError');
-const { Student, Enrollment, Batch, Setting, Counter } = require('../models');
+const { hashPassword } = require('../utils/hash');
+const { Student, Enrollment, Batch, Setting, Counter, User, RefreshToken } = require('../models');
 const { getNextSequence, formatRollNo } = require('../services/counters');
 const {
   createStudentSchema,
@@ -202,7 +204,22 @@ router.get('/:id', async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    return res.status(200).json({ student, enrollments });
+    let appLogin = { exists: false, status: null, mustChangePassword: false, loginId: student.rollNo };
+    if (student.userId) {
+      const appUser = await User.findById(student.userId)
+        .select('status mustChangePassword loginId')
+        .lean();
+      if (appUser) {
+        appLogin = {
+          exists: true,
+          status: appUser.status,
+          mustChangePassword: Boolean(appUser.mustChangePassword),
+          loginId: appUser.loginId || student.rollNo,
+        };
+      }
+    }
+
+    return res.status(200).json({ student, enrollments, appLogin });
   } catch (err) {
     return next(err);
   }
@@ -254,6 +271,140 @@ router.patch('/:id', validate(updateStudentSchema), async (req, res, next) => {
     });
 
     return res.status(200).json({ student });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+function generateTempPassword() {
+  return crypto.randomBytes(9).toString('base64url').slice(0, 10);
+}
+
+router.post('/:id/app-login', async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student) {
+      return next(new AppError('Student not found', 404, 'NOT_FOUND'));
+    }
+
+    const tempPassword = generateTempPassword();
+    const passwordHash = await hashPassword(tempPassword);
+
+    let appUser = student.userId ? await User.findById(student.userId) : null;
+    if (appUser && appUser.status === 'active') {
+      return next(new AppError('App login already exists for this student', 409, 'APP_LOGIN_EXISTS'));
+    }
+
+    if (appUser) {
+      appUser.loginId = student.rollNo;
+      appUser.passwordHash = passwordHash;
+      appUser.status = 'active';
+      appUser.mustChangePassword = true;
+      appUser.failedLoginCount = 0;
+      appUser.lockUntil = null;
+      await appUser.save();
+    } else {
+      appUser = await User.create({
+        fullName: student.fullName,
+        loginId: student.rollNo,
+        email: student.email || undefined,
+        passwordHash,
+        role: 'student',
+        permissions: [],
+        status: 'active',
+        mustChangePassword: true,
+      });
+      student.userId = appUser._id;
+      await student.save();
+    }
+
+    await req.audit({
+      action: 'STUDENT_APP_LOGIN_CREATED',
+      entityType: 'Student',
+      entityId: student._id,
+      after: { rollNo: student.rollNo, userId: appUser._id.toString() },
+    });
+
+    return res.status(201).json({
+      loginId: student.rollNo,
+      temporaryPassword: tempPassword,
+      mustChangePassword: true,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/app-login/reset', async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student || !student.userId) {
+      return next(new AppError('App login not found for this student', 404, 'NOT_FOUND'));
+    }
+
+    const appUser = await User.findById(student.userId).select('+passwordHash');
+    if (!appUser) {
+      return next(new AppError('App login not found', 404, 'NOT_FOUND'));
+    }
+
+    const tempPassword = generateTempPassword();
+    appUser.passwordHash = await hashPassword(tempPassword);
+    appUser.mustChangePassword = true;
+    appUser.status = 'active';
+    appUser.failedLoginCount = 0;
+    appUser.lockUntil = null;
+    await appUser.save();
+
+    await RefreshToken.updateMany(
+      { userId: appUser._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+
+    await req.audit({
+      action: 'STUDENT_APP_PASSWORD_RESET',
+      entityType: 'Student',
+      entityId: student._id,
+      after: { rollNo: student.rollNo },
+    });
+
+    return res.status(200).json({
+      loginId: student.rollNo,
+      temporaryPassword: tempPassword,
+      mustChangePassword: true,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/app-login/disable', async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student || !student.userId) {
+      return next(new AppError('App login not found for this student', 404, 'NOT_FOUND'));
+    }
+
+    const appUser = await User.findById(student.userId);
+    if (!appUser) {
+      return next(new AppError('App login not found', 404, 'NOT_FOUND'));
+    }
+
+    appUser.status = 'disabled';
+    await appUser.save();
+
+    await RefreshToken.updateMany(
+      { userId: appUser._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+
+    await req.audit({
+      action: 'STUDENT_APP_LOGIN_DISABLED',
+      entityType: 'Student',
+      entityId: student._id,
+      after: { rollNo: student.rollNo, status: 'disabled' },
+    });
+
+    return res.status(200).json({ status: 'disabled' });
   } catch (err) {
     return next(err);
   }
