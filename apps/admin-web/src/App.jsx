@@ -19,7 +19,6 @@ import { SalaryPage } from './pages/SalaryPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { AnnouncementsPage } from './pages/AnnouncementsPage.jsx';
 import { TicketsPage } from './pages/TicketsPage.jsx';
-import { AuditLogsPage } from './pages/AuditLogsPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
 
 const queryClient = new QueryClient({
@@ -135,14 +134,6 @@ export default function App() {
                     element={
                       <ProtectedRoute permission="tickets">
                         <TicketsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/audit"
-                    element={
-                      <ProtectedRoute permission="audit">
-                        <AuditLogsPage />
                       </ProtectedRoute>
                     }
                   />
