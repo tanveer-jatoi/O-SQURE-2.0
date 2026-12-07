@@ -53,17 +53,20 @@ async function findUserForLogin({ rawIdentifier, client }) {
     return user;
   }
 
-  // client === 'app': student (loginId = rollNo) or teacher (email or employeeId)
+  // client === 'app': email -> teacher only; otherwise loginId (rollNo or employeeId)
+  if (trimmed.includes('@')) {
+    const byEmail = await User.findOne({ email: lower }).select('+passwordHash');
+    if (byEmail && byEmail.role === 'teacher') {
+      return byEmail;
+    }
+    return null;
+  }
+
   const byLoginId = await User.findOne({ loginId: trimmed })
     .collation({ locale: 'en', strength: 2 })
     .select('+passwordHash');
-  if (byLoginId && byLoginId.role === 'student') {
+  if (byLoginId && (byLoginId.role === 'student' || byLoginId.role === 'teacher')) {
     return byLoginId;
-  }
-
-  const byEmail = await User.findOne({ email: lower }).select('+passwordHash');
-  if (byEmail && byEmail.role === 'teacher') {
-    return byEmail;
   }
 
   const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

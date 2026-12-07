@@ -10,6 +10,7 @@ import { DataTable } from '../components/DataTable.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { StatusBadge } from '../components/StatusBadge.jsx';
 import { QrCardPrintModal } from '../components/QrCardPrintModal.jsx';
+import { AppLoginCard } from '../components/AppLoginCard.jsx';
 
 const PERMISSION_OPTIONS = [
   { key: 'attendance', label: 'Attendance' },
@@ -54,6 +55,12 @@ export function TeachersPage() {
     },
     refetchInterval: 30000,
     refetchIntervalInBackground: false,
+  });
+
+  const teacherDetailQuery = useQuery({
+    queryKey: ['teacher', editingTeacher?._id],
+    queryFn: () => apiFetch(`/teachers/${editingTeacher._id}`),
+    enabled: Boolean(modalOpen && editingTeacher?._id),
   });
 
   const form = useForm({
@@ -382,6 +389,22 @@ export function TeachersPage() {
             </button>
           </div>
         </form>
+
+        {editingTeacher && (
+          <div className="mt-6 border-t border-outline-variant/50 pt-5">
+            <AppLoginCard
+              entityType="teacher"
+              entityId={editingTeacher._id}
+              loginLabel="Employee ID"
+              loginCode={editingTeacher.employeeId}
+              appLogin={teacherDetailQuery.data?.appLogin || { exists: false }}
+              onUpdated={() => {
+                queryClient.invalidateQueries({ queryKey: ['teacher', editingTeacher._id] });
+                queryClient.invalidateQueries({ queryKey: ['teachers'] });
+              }}
+            />
+          </div>
+        )}
       </Modal>
 
       <QrCardPrintModal

@@ -6,7 +6,7 @@ const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
 const { paymentSubmitLimiter } = require('../middleware/rateLimit');
 const AppError = require('../utils/appError');
-const { PAYMENT_METHODS } = require('../config/constants');
+const { PAYMENT_METHODS, TICKET_TYPES } = require('../config/constants');
 const { getKarachiDateString, getKarachiTimeString } = require('../utils/dates');
 const { serializeUser } = require('../services/auth');
 const { streamVoucherPdf, streamReceiptPdf } = require('../services/pdf');
@@ -24,6 +24,7 @@ const {
   Mark,
   SalaryPayment,
   Setting,
+  Ticket,
 } = require('../models');
 
 const router = express.Router();
@@ -43,6 +44,32 @@ const submitPaymentSchema = z
     amount: z.number().int().min(1, 'Amount must be at least 1 PKR'),
     method: z.enum(PAYMENT_METHODS),
     transactionId: z.string().trim().max(100).optional(),
+  })
+  .strict();
+
+const listTicketsQuerySchema = z
+  .object({
+    type: z.enum(TICKET_TYPES).optional(),
+  })
+  .strict();
+
+const createTicketSchema = z
+  .object({
+    type: z.enum(TICKET_TYPES),
+    subject: z.string().trim().min(1, 'Subject is required').max(100),
+    message: z.string().trim().min(1, 'Message is required').max(1000),
+    category: z.string().trim().max(50).optional(),
+    rating: z.number().int().min(1).max(5).optional(),
+  })
+  .strict()
+  .refine((data) => data.rating === undefined || data.type === 'feedback', {
+    message: 'Rating is only allowed for feedback tickets',
+    path: ['rating'],
+  });
+
+const ticketReplySchema = z
+  .object({
+    message: z.string().trim().min(1, 'Reply message is required').max(1000),
   })
   .strict();
 
@@ -457,6 +484,106 @@ router.get('/marks', requireRole('student'), async (req, res, next) => {
     }));
 
     return res.status(200).json({ items });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/tickets', requireRole('student'), validate(listTicketsQuerySchema, 'query'), async (req, res, next) => {
+  try {
+    const student = await getStudentForUser(req.user);
+    if (!student) return next(new AppError('Student profile not found', 404, 'NOT_FOUND'));
+
+    const filter = { studentId: student._id };
+    if (req.query.type) {
+      filter.type = req.query.type;
+    }
+
+    const items = await Ticket.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    return res.status(200).json({ items });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/tickets', requireRole('student'), validate(createTicketSchema), async (req, res, next) => {
+  try {
+    const student = await getStudentForUser(req.user);
+    if (!student) return next(new AppError('Student profile not found', 404, 'NOT_FOUND'));
+
+    const todayStr = getKarachiDateString();
+    const startOfDay = new Date(`${todayStr}T00:00:00+05:00`);
+    const todayCount = await Ticket.countDocuments({
+      studentId: student._id,
+      createdAt: mongoose.trusted({ $gte: startOfDay }),
+    });
+    if (todayCount >= 5) {
+      return next(
+        new AppError('Daily limit reached (5 tickets per day). Please try again tomorrow.', 429, 'RATE_LIMITED')
+      );
+    }
+
+    const ticket = await Ticket.create({
+      type: req.body.type,
+      studentId: student._id,
+      subject: req.body.subject,
+      message: req.body.message,
+      category: req.body.category || 'general',
+      rating: req.body.type === 'feedback' ? (req.body.rating ?? null) : null,
+      status: 'open',
+      studentUnread: false,
+    });
+
+    return res.status(201).json({ ticket });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/tickets/:id', requireRole('student'), async (req, res, next) => {
+  try {
+    const student = await getStudentForUser(req.user);
+    if (!student) return next(new AppError('Student profile not found', 404, 'NOT_FOUND'));
+
+    const ticket = await Ticket.findOne({ _id: req.params.id, studentId: student._id });
+    if (!ticket) {
+      return next(new AppError('Ticket not found', 404, 'NOT_FOUND'));
+    }
+
+    if (ticket.studentUnread) {
+      ticket.studentUnread = false;
+      await ticket.save();
+    }
+
+    return res.status(200).json({ ticket });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/tickets/:id/replies', requireRole('student'), validate(ticketReplySchema), async (req, res, next) => {
+  try {
+    const student = await getStudentForUser(req.user);
+    if (!student) return next(new AppError('Student profile not found', 404, 'NOT_FOUND'));
+
+    const ticket = await Ticket.findOne({ _id: req.params.id, studentId: student._id });
+    if (!ticket) {
+      return next(new AppError('Ticket not found', 404, 'NOT_FOUND'));
+    }
+
+    if (ticket.status === 'closed') {
+      return next(new AppError('Cannot reply to a closed ticket', 400, 'TICKET_CLOSED'));
+    }
+
+    ticket.replies.push({
+      byUserId: req.user._id,
+      role: req.user.role,
+      message: req.body.message,
+      at: new Date(),
+    });
+    await ticket.save();
+
+    return res.status(201).json({ ticket });
   } catch (err) {
     return next(err);
   }

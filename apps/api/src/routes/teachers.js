@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const auth = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
@@ -6,7 +7,7 @@ const validate = require('../middleware/validate');
 const AppError = require('../utils/appError');
 const { hashPassword } = require('../utils/hash');
 const { encryptCnic, generateRandomToken } = require('../utils/crypto');
-const { User, Teacher } = require('../models');
+const { User, Teacher, RefreshToken } = require('../models');
 const { getNextSequence } = require('../services/counters');
 const {
   createTeacherSchema,
@@ -138,12 +139,29 @@ router.post('/', validate(createTeacherSchema), async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
   try {
     const teacher = await Teacher.findById(req.params.id)
-      .populate('userId', 'email status permissions')
+      .populate('userId', 'email status permissions loginId mustChangePassword')
       .lean();
     if (!teacher) {
       return next(new AppError('Teacher not found', 404, 'NOT_FOUND'));
     }
-    return res.status(200).json({ teacher });
+
+    const linkedUser = teacher.userId && typeof teacher.userId === 'object' ? teacher.userId : null;
+    const hasLogin = Boolean(linkedUser && linkedUser.loginId);
+    const appLogin = hasLogin
+      ? {
+          exists: true,
+          status: linkedUser.status,
+          mustChangePassword: Boolean(linkedUser.mustChangePassword),
+          loginId: linkedUser.loginId,
+        }
+      : {
+          exists: false,
+          status: null,
+          mustChangePassword: false,
+          loginId: teacher.employeeId,
+        };
+
+    return res.status(200).json({ teacher, appLogin });
   } catch (err) {
     return next(err);
   }
@@ -210,6 +228,147 @@ router.patch('/:id', validate(updateTeacherSchema), async (req, res, next) => {
     const clean = teacher.toObject();
     delete clean.cnicEncrypted;
     return res.status(200).json({ teacher: clean });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+function generateTempPassword() {
+  return crypto.randomBytes(9).toString('base64url').slice(0, 10);
+}
+
+router.post('/:id/app-login', async (req, res, next) => {
+  try {
+    const teacher = await Teacher.findById(req.params.id);
+    if (!teacher) {
+      return next(new AppError('Teacher not found', 404, 'NOT_FOUND'));
+    }
+
+    let appUser = teacher.userId ? await User.findById(teacher.userId) : null;
+    if (appUser && appUser.status === 'active' && appUser.loginId) {
+      return next(new AppError('App login already exists for this teacher', 409, 'APP_LOGIN_EXISTS'));
+    }
+
+    const tempPassword = generateTempPassword();
+    const passwordHash = await hashPassword(tempPassword);
+
+    if (appUser) {
+      appUser.loginId = teacher.employeeId;
+      appUser.passwordHash = passwordHash;
+      appUser.role = 'teacher';
+      appUser.status = 'active';
+      appUser.mustChangePassword = true;
+      appUser.failedLoginCount = 0;
+      appUser.lockUntil = null;
+      await appUser.save();
+    } else {
+      const fallbackEmail =
+        typeof req.body?.email === 'string' && req.body.email.trim()
+          ? req.body.email.trim().toLowerCase()
+          : `${teacher.employeeId.toLowerCase()}@teacher.osqure.local`;
+      appUser = await User.create({
+        fullName: teacher.fullName,
+        loginId: teacher.employeeId,
+        email: fallbackEmail,
+        phone: teacher.phone,
+        passwordHash,
+        role: 'teacher',
+        permissions: ['attendance', 'batches'],
+        status: 'active',
+        mustChangePassword: true,
+      });
+      teacher.userId = appUser._id;
+      await teacher.save();
+    }
+
+    await req.audit({
+      action: 'TEACHER_APP_LOGIN_CREATED',
+      entityType: 'Teacher',
+      entityId: teacher._id,
+      after: { employeeId: teacher.employeeId, userId: appUser._id.toString() },
+    });
+
+    return res.status(201).json({
+      loginId: teacher.employeeId,
+      temporaryPassword: tempPassword,
+      mustChangePassword: true,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/app-login/reset', async (req, res, next) => {
+  try {
+    const teacher = await Teacher.findById(req.params.id);
+    if (!teacher || !teacher.userId) {
+      return next(new AppError('App login not found for this teacher', 404, 'NOT_FOUND'));
+    }
+
+    const appUser = await User.findById(teacher.userId).select('+passwordHash');
+    if (!appUser) {
+      return next(new AppError('App login not found', 404, 'NOT_FOUND'));
+    }
+
+    const tempPassword = generateTempPassword();
+    appUser.loginId = appUser.loginId || teacher.employeeId;
+    appUser.passwordHash = await hashPassword(tempPassword);
+    appUser.mustChangePassword = true;
+    appUser.status = 'active';
+    appUser.failedLoginCount = 0;
+    appUser.lockUntil = null;
+    await appUser.save();
+
+    await RefreshToken.updateMany(
+      { userId: appUser._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+
+    await req.audit({
+      action: 'TEACHER_APP_LOGIN_RESET',
+      entityType: 'Teacher',
+      entityId: teacher._id,
+      after: { employeeId: teacher.employeeId },
+    });
+
+    return res.status(200).json({
+      loginId: teacher.employeeId,
+      temporaryPassword: tempPassword,
+      mustChangePassword: true,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/app-login/disable', async (req, res, next) => {
+  try {
+    const teacher = await Teacher.findById(req.params.id);
+    if (!teacher || !teacher.userId) {
+      return next(new AppError('App login not found for this teacher', 404, 'NOT_FOUND'));
+    }
+
+    const appUser = await User.findById(teacher.userId);
+    if (!appUser) {
+      return next(new AppError('App login not found', 404, 'NOT_FOUND'));
+    }
+
+    appUser.status = 'disabled';
+    await appUser.save();
+
+    await RefreshToken.updateMany(
+      { userId: appUser._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+
+    await req.audit({
+      action: 'TEACHER_APP_LOGIN_DISABLED',
+      entityType: 'Teacher',
+      entityId: teacher._id,
+      after: { employeeId: teacher.employeeId, status: 'disabled' },
+    });
+
+    return res.status(200).json({ status: 'disabled' });
   } catch (err) {
     return next(err);
   }

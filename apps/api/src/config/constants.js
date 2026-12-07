@@ -8,6 +8,7 @@ const PERMISSION_SECTIONS = [
   'fees',
   'salary',
   'announcements',
+  'tickets',
   'audit',
   'settings',
 ];
@@ -31,6 +32,8 @@ const ANNOUNCEMENT_STATUSES = ['draft', 'published', 'archived'];
 
 const DISCOUNT_TYPES = ['none', 'flat', 'percent'];
 const LATE_FINE_TYPES = ['flat', 'perDay'];
+const TICKET_TYPES = ['feedback', 'query', 'request', 'suggestion', 'complaint', 'support'];
+const TICKET_STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
 
 module.exports = {
   ROLES,
@@ -50,4 +53,6 @@ module.exports = {
   ANNOUNCEMENT_STATUSES,
   DISCOUNT_TYPES,
   LATE_FINE_TYPES,
+  TICKET_TYPES,
+  TICKET_STATUSES,
 };

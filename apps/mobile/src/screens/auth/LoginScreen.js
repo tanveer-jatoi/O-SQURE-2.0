@@ -26,7 +26,7 @@ export function LoginScreen() {
   async function handleLogin() {
     setError('');
     if (!identifier.trim() || !password) {
-      setError('Please enter your roll number / ID and password.');
+      setError('Please enter your roll number, employee ID or email, and password.');
       return;
     }
 
@@ -61,16 +61,16 @@ export function LoginScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Sign in</Text>
             <Text style={styles.cardSubtitle}>
-              Use your student roll number or teacher ID.
+              Use your roll number, employee ID or email.
             </Text>
 
-            <Text style={styles.label}>Roll Number / Employee ID</Text>
+            <Text style={styles.label}>Roll number, employee ID or email</Text>
             <TextInput
               value={identifier}
               onChangeText={setIdentifier}
-              placeholder="e.g. OSQ-0001"
+              placeholder="e.g. OSQ-0001, OSQ-T-001 or email"
               placeholderTextColor={colors.textMuted}
-              autoCapitalize="characters"
+              autoCapitalize="none"
               autoCorrect={false}
               style={styles.input}
             />

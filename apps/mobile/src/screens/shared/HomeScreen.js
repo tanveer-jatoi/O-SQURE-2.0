@@ -47,6 +47,16 @@ export function HomeScreen({ navigation }) {
     queryFn: () => getLastSeenNoticeAt(),
   });
 
+  const ticketsQuery = useQuery({
+    queryKey: ['me-tickets'],
+    queryFn: () => apiRequest('/me/tickets'),
+    enabled: !isTeacher,
+  });
+
+  const unreadTicketTypes = new Set(
+    (ticketsQuery.data?.items || []).filter((t) => t.studentUnread).map((t) => t.type)
+  );
+
   const data = homeQuery.data;
   const hasUnread = Boolean(
     data?.latestAnnouncementDate &&
@@ -61,12 +71,16 @@ export function HomeScreen({ navigation }) {
 
   const attMeta = ATTENDANCE_LABELS[data?.todayAttendanceStatus || 'not_marked'] || ATTENDANCE_LABELS.not_marked;
 
-  function handleTilePress(tileKey) {
+  function handleTilePress(tile) {
+    if (tile.ticketType) {
+      navigation.navigate('Tickets', { type: tile.ticketType, title: tile.label });
+      return;
+    }
     const routeMap = {
       NoticeBoard: 'Notification',
       Voucher: 'Voucher',
       Attendance: 'Attendance',
-      Support: 'Support',
+      Placements: 'Placements',
       FAQ: 'FAQ',
       MyBatches: 'TeacherBatches',
       MyStudents: 'TeacherStudents',
@@ -74,7 +88,7 @@ export function HomeScreen({ navigation }) {
       MyAttendance: 'Attendance',
       MySalary: 'TeacherSalary',
     };
-    navigation.navigate(routeMap[tileKey] || 'Notification');
+    navigation.navigate(routeMap[tile.key] || 'Notification');
   }
 
   return (
@@ -161,12 +175,14 @@ export function HomeScreen({ navigation }) {
         <View style={styles.grid}>
           {tiles.map((tile) => {
             const tint = TINT_MAP[tile.tint] || TINT_MAP.powder;
+            const hasUnreadTile = Boolean(tile.ticketType && unreadTicketTypes.has(tile.ticketType));
             return (
               <Pressable
                 key={tile.key}
-                onPress={() => handleTilePress(tile.key)}
+                onPress={() => handleTilePress(tile)}
                 style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
               >
+                {hasUnreadTile ? <View style={styles.tileUnreadDot} /> : null}
                 <View style={[styles.tileIconCircle, { backgroundColor: tint.bg }]}>
                   <Ionicons name={tile.icon} size={26} color={tint.icon} />
                 </View>
@@ -257,6 +273,15 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   tilePressed: { opacity: 0.85 },
+  tileUnreadDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: colors.peach,
+  },
   tileIconCircle: {
     width: 52,
     height: 52,

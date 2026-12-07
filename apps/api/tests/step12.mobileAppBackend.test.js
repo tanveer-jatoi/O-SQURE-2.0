@@ -370,4 +370,145 @@ describe('Step M-API: App Login, Student Self-Service, Teacher Routes, Marks', (
     expect(sMarks.status).toBe(200);
     expect(sMarks.body.items[0].percentage).toBe(35);
   });
+
+  test('teacher app-login lifecycle: create, login by employeeId/email, mustChangePassword, reset, disable, role blocks, and no secret leaks', async () => {
+    const { adminToken, student1 } = await seedWorld();
+
+    // Create a fresh teacher via API (simulates real admin flow where loginId is not yet set)
+    const created = await request(app)
+      .post('/api/v1/teachers')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        employeeId: 'OSQ-T-003',
+        fullName: 'Teacher Nadia',
+        email: 'nadia@osqure.edu',
+        phone: '03009998877',
+        monthlySalary: 45000,
+        status: 'active',
+      });
+    expect(created.status).toBe(201);
+    const tId = created.body.teacher._id;
+    const empId = created.body.teacher.employeeId;
+
+    // Before app-login creation, GET /teachers/:id reports appLogin.exists = false
+    const beforeGet = await request(app)
+      .get(`/api/v1/teachers/${tId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(beforeGet.status).toBe(200);
+    expect(beforeGet.body.appLogin.exists).toBe(false);
+
+    // Admin creates teacher app login and receives temp password once
+    const createRes = await request(app)
+      .post(`/api/v1/teachers/${tId}/app-login`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.loginId).toBe(empId);
+    expect(createRes.body.mustChangePassword).toBe(true);
+    const tempPass = createRes.body.temporaryPassword;
+    expect(tempPass).toBeTruthy();
+
+    // Duplicate create while active returns 409
+    const dupRes = await request(app)
+      .post(`/api/v1/teachers/${tId}/app-login`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(dupRes.status).toBe(409);
+
+    // Later GET /teachers/:id never exposes temporaryPassword
+    const afterGet = await request(app)
+      .get(`/api/v1/teachers/${tId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(afterGet.status).toBe(200);
+    expect(afterGet.body.appLogin.exists).toBe(true);
+    expect(afterGet.body.appLogin.status).toBe('active');
+    expect(JSON.stringify(afterGet.body)).not.toContain(tempPass);
+
+    // Audit log never contains temporaryPassword
+    const createAudit = await models.AuditLog.findOne({
+      action: 'TEACHER_APP_LOGIN_CREATED',
+      entityId: tId.toString(),
+    }).lean();
+    expect(createAudit).toBeTruthy();
+    expect(JSON.stringify(createAudit)).not.toContain(tempPass);
+
+    // Teacher logs in on app by employeeId (case-insensitive) -> MUST_CHANGE_PASSWORD gate
+    const loginByEmp = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ identifier: empId.toLowerCase(), password: tempPass, client: 'app' });
+    expect(loginByEmp.status).toBe(200);
+    expect(loginByEmp.body.user.mustChangePassword).toBe(true);
+
+    const gated = await request(app)
+      .get('/api/v1/me/home')
+      .set('Authorization', `Bearer ${loginByEmp.body.accessToken}`);
+    expect(gated.status).toBe(403);
+    expect(gated.body.error.code).toBe('MUST_CHANGE_PASSWORD');
+
+    // Teacher logs in on app by email as well
+    const loginByEmail = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ identifier: 'NADIA@osqure.edu', password: tempPass, client: 'app' });
+    expect(loginByEmail.status).toBe(200);
+    expect(loginByEmail.body.refreshToken).toBeTruthy();
+
+    // Teacher changes password
+    const changePw = await request(app)
+      .post('/api/v1/auth/change-password')
+      .set('Authorization', `Bearer ${loginByEmail.body.accessToken}`)
+      .send({ currentPassword: tempPass, newPassword: 'NadiaNewPassword1' });
+    expect(changePw.status).toBe(200);
+
+    // Admin resets teacher app password -> revokes old sessions
+    const oldLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ identifier: empId, password: 'NadiaNewPassword1', client: 'app' });
+    expect(oldLogin.status).toBe(200);
+
+    const resetRes = await request(app)
+      .post(`/api/v1/teachers/${tId}/app-login/reset`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(resetRes.status).toBe(200);
+    const resetPass = resetRes.body.temporaryPassword;
+    expect(resetPass).toBeTruthy();
+    expect(resetPass).not.toBe(tempPass);
+
+    // Old refresh token is revoked
+    const oldRefresh = await request(app)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: oldLogin.body.refreshToken, client: 'app' });
+    expect(oldRefresh.status).toBe(401);
+
+    // Audit log for reset never contains resetPass
+    const resetAudit = await models.AuditLog.findOne({
+      action: 'TEACHER_APP_LOGIN_RESET',
+      entityId: tId.toString(),
+    }).lean();
+    expect(resetAudit).toBeTruthy();
+    expect(JSON.stringify(resetAudit)).not.toContain(resetPass);
+
+    // Disable blocks login
+    const disableRes = await request(app)
+      .post(`/api/v1/teachers/${tId}/app-login/disable`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(disableRes.status).toBe(200);
+    expect(disableRes.body.status).toBe('disabled');
+
+    const disabledLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ identifier: empId, password: resetPass, client: 'app' });
+    expect(disabledLogin.status).toBe(403);
+
+    // Student cannot log in with client "web"; admin cannot log in with client "app"
+    const s1Creds = await request(app)
+      .post(`/api/v1/students/${student1._id}/app-login`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    const studentWeb = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ identifier: 'OSQ-0001', password: s1Creds.body.temporaryPassword, client: 'web' });
+    expect(studentWeb.status).toBe(401);
+
+    const adminApp = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ identifier: 'owner@osqure.edu', password: 'Password123!', client: 'app' });
+    expect(adminApp.status).toBe(401);
+  });
 });

@@ -9,6 +9,9 @@ import { StudentAttendanceScreen } from '../screens/student/StudentAttendanceScr
 import { StudentVoucherScreen } from '../screens/student/StudentVoucherScreen';
 import { SupportScreen } from '../screens/student/SupportScreen';
 import { FaqScreen } from '../screens/student/FaqScreen';
+import { TicketsScreen } from '../screens/student/TicketsScreen';
+import { TicketDetailScreen } from '../screens/student/TicketDetailScreen';
+import { PlacementsScreen } from '../screens/student/PlacementsScreen';
 import { TeacherBatchesScreen } from '../screens/teacher/TeacherBatchesScreen';
 import { TeacherStudentsScreen } from '../screens/teacher/TeacherStudentsScreen';
 import { TeacherSalaryScreen } from '../screens/teacher/TeacherSalaryScreen';
@@ -41,6 +44,9 @@ export function AppNavigator() {
             <Stack.Screen name="Voucher" component={StudentVoucherScreen} />
             <Stack.Screen name="Support" component={SupportScreen} />
             <Stack.Screen name="FAQ" component={FaqScreen} />
+            <Stack.Screen name="Tickets" component={TicketsScreen} />
+            <Stack.Screen name="TicketDetail" component={TicketDetailScreen} />
+            <Stack.Screen name="Placements" component={PlacementsScreen} />
             <Stack.Screen name="TeacherBatches" component={TeacherBatchesScreen} />
             <Stack.Screen name="TeacherStudents" component={TeacherStudentsScreen} />
             <Stack.Screen name="TeacherSalary" component={TeacherSalaryScreen} />

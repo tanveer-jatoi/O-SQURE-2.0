@@ -21,6 +21,7 @@ const feeRoutes = require('./routes/fees');
 const salaryRoutes = require('./routes/salary');
 const dashboardRoutes = require('./routes/dashboard');
 const announcementRoutes = require('./routes/announcements');
+const ticketRoutes = require('./routes/tickets');
 const meRoutes = require('./routes/me');
 const teacherSelfRoutes = require('./routes/teacher');
 
@@ -59,6 +60,7 @@ app.use('/api/v1/fees', feeRoutes);
 app.use('/api/v1/salary', salaryRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/announcements', announcementRoutes);
+app.use('/api/v1/tickets', ticketRoutes);
 app.use('/api/v1/me', meRoutes);
 app.use('/api/v1/teacher', teacherSelfRoutes);
 

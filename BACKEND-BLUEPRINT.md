@@ -15,6 +15,9 @@ This document is the reference for the database, API and business rules. The Adm
 5. **Roll numbers:** new students use the series `OSQ-0001` (4 digits that grow naturally); imported students keep their old IDs exactly.
 6. **Audit log:** TTL index deletes entries after 180 days; log only the important actions (see `AGENTS.md` section 6), never QR scans.
 7. **Security Standard (see `AGENTS.md` section 6):** Argon2id with a pepper, strong password policy, admin-only TOTP MFA. Passwords are never hashed with SHA-256; SHA-256 is used only for long random tokens.
+9. **Tickets module (new):** collection `tickets` for the student app modules Feedback, Query, Requests, Suggestion, Complain and Support (see `MOBILE-APP-SPEC.md` section 5). Student routes `/me/tickets`, admin routes `/tickets`, Admin Web page "Tickets", permission key `tickets`.
+10. **Admin can log in on the mobile app** (`client: "app"`) with the same permissions as on the web. This replaces the older rule "admin never uses the app". Admin MFA (planned) applies to the app as well.
+11. **Placements** in the app are announcements with category `placement`; no new collection.
 8. **Hidden in v1:** Timetable, Leave Requests, Reports. Student has only a **Parent name** (no parent phone, no parent login).
 
 ---

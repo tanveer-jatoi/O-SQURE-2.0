@@ -4,7 +4,7 @@ You are a senior software engineer and a patient teacher. The person you work wi
 
 ## 1. How to work with me
 
-- **Language:** I write Roman Urdu. Reply in simple Roman Urdu mixed with English technical words. Code, comments, commit messages and docs stay in English.
+- **Language:** Write everything in simple, clear English: replies, explanations, code, comments, commit messages and docs. I am a software engineering student, so use short sentences and plain words and avoid unnecessary jargon.
 - **Keep it simple.** Never add a feature, library, collection or setting that is not in the root documents. If you think something is missing, **ask first** with a short question and your recommendation.
 - **One step at a time.** Do exactly the step I ask for, run the tests, show the results, then **stop and wait** for me to say "next".
 - **Explain like a teacher:** after each step write 5 to 8 plain lines: what you built, which files changed, how to run it, how to test it by hand, and one concept I should understand (for example: why we hash tokens, what an index is).
@@ -24,7 +24,7 @@ Source documents (all in the project root): `BACKEND-BLUEPRINT.md` (database, AP
 ## 3. Locked decisions
 
 - **Roles:** only `admin`, `teacher`, `student`. **No parent role, no parent login.** "Parent name" is a text field on the student record.
-- **Permissions:** each admin/teacher user has `permissions[]` ("Can access" checkboxes): `students, teachers, batches, attendance, fees, salary, announcements, audit, settings`. The seed admin has `["*"]`. Students have no checkboxes. The server enforces permissions on every route; the UI only hides menu items.
+- **Permissions:** each admin/teacher user has `permissions[]` ("Can access" checkboxes): `students, teachers, batches, attendance, fees, salary, announcements, tickets, audit, settings`. The seed admin has `["*"]`. Students have no checkboxes. The server enforces permissions on every route; the UI only hides menu items.
 - **Attendance:** one **permanent QR per person; the QR text is only the roll number** (students) or employee ID (teachers). Scanned at reception by a USB QR scanner that types the code and presses Enter into the `/gate` page. No GPS, no rotating QR, no device lock. If no scanner is available, typing the roll number and pressing Enter must give the same result.
 - **Old students:** imported with the **same roll numbers and data** (`npm run import:students -- file.csv [--dry-run]`). Only new students get the new series (prefix + counter from Settings, currently `OSQ-0001`, 4 digits that grow naturally). Roll numbers never change after creation and must be unique (case-insensitive).
 - **Money / time / language:** whole PKR integers shown as `Rs. 12,500`; timezone `Asia/Karachi`; English UI. Product name is **Osqure** (never "O-Square").
@@ -74,10 +74,11 @@ Source documents (all in the project root): `BACKEND-BLUEPRINT.md` (database, AP
 - **Logo:** `osqure-logo.svg` on the login page; the icon-only `favicon.svg` in the sidebar and as the browser favicon (also export `apple-touch-icon.png` 180×180 and `favicon.ico` 32×32).
 - **Login page:** Facebook-style and simple. Logo and one tagline on the left, a white card on the right (Email, Password, blue Log in, Forgot password?, note "Admin access only"). No "Create account". Forgot password swaps the card to the reset form with a peach "Send reset link" button.
 - **Admin Web sidebar (v1):** Dashboard, Students, Teachers, Batches, Attendance, Fees, Salary, Announcements, Audit Logs, Settings, Users, Log out. Hidden in v1: Timetable, Leave Requests, Reports.
-- **Mobile app:** follow `MOBILE-APP-SPEC.md` and the layout of `reference/old-student-app-home.jpg` (navy header with avatar, name and ID, 3-column white tiles, bottom bar with a center QR button that opens "My QR" = the permanent roll-number QR). Only tiles backed by the new backend are enabled in v1; the others stay hidden behind `enabled: false`.
-  - Student: Notice Board, Voucher, Attendance, Support, FAQ; tabs Home, Progress (marks), QR, Notification, Profile.
-  - Teacher: My Batches, My Students, Marks, My Attendance, My Salary, Notice Board.
-  - Not in v1: Feedback, Query, Requests, Suggestion, Complain, Placements, chat, leave requests, assignments, timetable.
+- **Mobile app:** follow `MOBILE-APP-SPEC.md` (v2) and the layout of `reference/old-student-app-home.jpg` (navy header with avatar, name and ID, 3-column white tiles, bottom bar with a center QR button that opens "My QR" = the permanent roll-number QR). The app must offer **all** modules of the old student app.
+  - Student tiles (in this order): Notice Board, Voucher, Attendance, Feedback, Query, Requests, Suggestion, Complain, Placements (announcements with category placement), Support, FAQ. Tabs: Home, Progress (marks), QR, Notification, Profile. Feedback, Query, Requests, Suggestion, Complain and Support share one Tickets module.
+  - Teacher tiles: My Batches, My Students, Marks, My Attendance, My Salary, Notice Board.
+  - Admin can also log in on the app with the same permissions as on the web (stricter security: biometric lock, auto sign-out).
+  - Not in the app: chat, push notifications, leave requests, assignments, timetable, uploads.
 - Every screen needs loading skeletons, an empty state and an error state with Retry. Responsive from 360 px phones to wide desktops. Keyboard accessible with visible focus rings.
 
 ## 9. Definition of done for any step
@@ -97,10 +98,14 @@ Source documents (all in the project root): `BACKEND-BLUEPRINT.md` (database, AP
 1. Prepare the API for the app: `client: "web" | "app"` login, student login by roll number, "Create app login / Reset app password / Disable app login" buttons on the student profile (temporary password shown once, `mustChangePassword`), `/me/*` endpoints for students and teachers, student payment submission (status `pending`).
 2. Reduce audit log size (TTL 180 days, only the actions listed above).
 3. Put the backend online (HTTPS) and decide hosting; check free-tier limits and sleeping behaviour first.
-4. Build the mobile app in Expo (`apps/mobile`, already created and running in Expo Go) following `MOBILE-APP-SPEC.md` step by step (M0 to M8), test with Expo Go on an Android phone, then build an Android APK. Google Play ($25 one-time) and the Apple Developer Program ($99/year) come later and only if needed.
+4. Build the mobile app in Expo (`apps/mobile`, already created and running in Expo Go) following `MOBILE-APP-SPEC.md` step by step (M0 to M10; M0 to M3 are done), test with Expo Go on an Android phone, then build an Android APK. Google Play ($25 one-time) and the Apple Developer Program ($99/year) come later and only if needed.
 5. Before real school data: generate new JWT and CNIC keys, run a dry-run import of the old students, set up weekly `mongodump`.
 
 ## 11. Not in v1 (do not build unless I ask)
 
 Parent role/login, GPS, rotating QR, device lock, push/SMS/WhatsApp, announcement or voucher emails, file uploads, timetable page, leave-request workflow, reports page, WebSockets, "Sign in with Google", invite-by-email flow, iPhone release.
-- **Language:** Write everything in simple, clear English: replies, explanations, code, comments, commit messages and docs. I am a software engineering student, so use short sentences and plain words and avoid unnecessary jargon.
+
+## 12. Mobile app progress
+
+- **Done:** M0 (setup, theme, navigation), M1 (auth, login, set new password), M2 (Home, My QR), M3 (Student Attendance), M4 (Student Voucher, Pay, Receipts), M5 (Progress, Notice Board, Profile, Support, FAQ), M6 (Teacher Batches, Students, Marks, Attendance, Salary, Profile edit), M7 (PDF download/share, splash config), Teacher app-login endpoints & Admin Web card, Audit Log 180-day TTL cleanup, and Tickets (backend, Admin Web, and Mobile screens + Placements).
+- **Next:** Deploy API (Render) + Admin Web (Vercel) with HTTPS, then M8 (EAS Build Android APK).

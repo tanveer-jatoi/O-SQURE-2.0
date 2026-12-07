@@ -18,6 +18,7 @@ import { FeesPage } from './pages/FeesPage.jsx';
 import { SalaryPage } from './pages/SalaryPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { AnnouncementsPage } from './pages/AnnouncementsPage.jsx';
+import { TicketsPage } from './pages/TicketsPage.jsx';
 import { AuditLogsPage } from './pages/AuditLogsPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
 
@@ -126,6 +127,14 @@ export default function App() {
                     element={
                       <ProtectedRoute permission="announcements">
                         <AnnouncementsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/tickets"
+                    element={
+                      <ProtectedRoute permission="tickets">
+                        <TicketsPage />
                       </ProtectedRoute>
                     }
                   />
