@@ -31,11 +31,17 @@ router.use(auth, requireRole('admin'), requirePermission('fees'));
 
 router.get('/vouchers', validate(listVouchersQuerySchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, month, status, batchId, q } = req.query;
+    const { page, limit, month, status, batchId, overdue, q } = req.query;
     const filter = {};
     if (month) filter.month = month;
     if (status) filter.status = status;
     if (batchId) filter['lines.batchId'] = batchId;
+
+    const now = new Date();
+    if (overdue === 'true') {
+      filter.dueDate = mongoose.trusted({ $lt: now });
+      filter.status = mongoose.trusted({ $in: ['unpaid', 'partial', 'overdue'] });
+    }
 
     let studentIdsForSearch = null;
     if (q) {
@@ -58,18 +64,38 @@ router.get('/vouchers', validate(listVouchersQuerySchema, 'query'), async (req, 
     };
 
     const skip = (page - 1) * limit;
-    const [items, total] = await Promise.all([
+    const sortOrder = overdue === 'true' ? { dueDate: 1 } : { createdAt: -1 };
+    const [rawItems, total] = await Promise.all([
       buildQuery(FeeVoucher.find(filter))
-        .populate('studentId', 'rollNo fullName phone')
-        .sort({ createdAt: -1 })
+        .populate('studentId', 'rollNo fullName phone parentName parentPhone')
+        .sort(sortOrder)
         .skip(skip)
         .limit(limit)
         .lean(),
       buildQuery(FeeVoucher.countDocuments(filter)),
     ]);
 
+    const items = rawItems.map((v) => {
+      const balance = Math.max(0, (v.total || 0) - (v.paidAmount || 0));
+      const daysOverdue =
+        v.dueDate && v.dueDate < now && v.status !== 'paid' && v.status !== 'cancelled'
+          ? Math.max(1, Math.floor((now.getTime() - new Date(v.dueDate).getTime()) / (24 * 60 * 60 * 1000)))
+          : 0;
+      return { ...v, balance, daysOverdue };
+    });
+
+    let totalOverdue = 0;
+    if (overdue === 'true') {
+      const allOverdue = await buildQuery(FeeVoucher.find(filter)).select('total paidAmount').lean();
+      totalOverdue = allOverdue.reduce(
+        (sum, v) => sum + Math.max(0, (v.total || 0) - (v.paidAmount || 0)),
+        0
+      );
+    }
+
     return res.status(200).json({
       items,
+      totalOverdue,
       meta: {
         page,
         limit,

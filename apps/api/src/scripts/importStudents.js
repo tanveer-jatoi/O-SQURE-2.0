@@ -102,15 +102,21 @@ async function importStudentsFromCsv(csvContent, { dryRun = false } = {}) {
       continue;
     }
 
+    const openingBalanceRaw = (data.openingBalance || '').trim();
+    const openingBalance =
+      openingBalanceRaw === '' ? 0 : Math.max(0, Math.round(Number(openingBalanceRaw) || 0));
+
     const studentPayload = {
       rollNo,
       fullName,
       parentName,
+      parentPhone: (data.parentPhone || '').trim(),
       phone,
       address: (data.address || '').trim(),
       dob: data.dob ? new Date(data.dob) : null,
       gender: ['male', 'female', 'other'].includes(gender) ? gender : 'male',
       status,
+      openingBalance,
       importedFromOld: true,
     };
 

@@ -8,6 +8,10 @@ This document is the reference for the database, API and business rules. The Adm
 
 ## CHANGES SINCE v1.0 (these win over anything written further down)
 
+- **Fees in the student form:** `students.parentPhone`, `registrationFee`, `openingBalance`, `feeStartMonth`, and `Enrollment.feeAmount` with immediate first voucher generation (`monthly`, `registration`, `previous_dues` lines).
+- **Overdue collection:** `GET /fees/vouchers?overdue=true` sorted by `daysOverdue` descending, with `totalOverdue` and parent/student phone numbers.
+- **Demo seed:** `npm run seed:demo` (dev only) and `npm run seed:demo -- --remove`.
+
 1. **Teacher on the Admin Web has FIXED access** (no "Can access" checkboxes): edit own profile (phone, address, password), see own assigned batches, see the students of those batches, give marks (for example 35 out of 100) and see marks. Nothing else. The "Can access" checkboxes apply only to extra admin users (for example an accountant). Section 5 below is superseded for teachers.
 2. **Marks is a v1 module.** Collection `marks { studentId, batchId, title, totalMarks (default 100), obtainedMarks, date, enteredBy, updatedBy }`, unique (studentId, batchId, title, date). Admin can create, edit and delete any entry. A teacher can create and edit entries only for own batches and only own entries, and cannot delete.
 3. **Students never log in on the Admin Web.** App login is `POST /auth/login { identifier, password, client }` with `client: "web"` (admin and teacher only) or `"app"` (student by roll number, teacher by email or employee ID). `users.loginId` = roll number for students. The admin creates or resets the app login from the student profile (temporary password shown once, `mustChangePassword`). Student and teacher self-service endpoints are under `/me/*` and `/teacher/*` (see `MOBILE-APP-SPEC.md`).

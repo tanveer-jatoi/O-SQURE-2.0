@@ -11,6 +11,8 @@
     "start:api": "npm --workspace=apps/api run start",
     "test": "npm --workspace=apps/api test",
     "seed:admin": "npm --workspace=apps/api run seed:admin",
+    "seed:demo": "npm --workspace=apps/api run seed:demo",
+    "import:courses": "npm --workspace=apps/api run import:courses",
     "lint": "eslint apps/api/src apps/api/tests",
     "format": "prettier --write \"apps/**/*.{js,jsx,json,md}\""
   },

@@ -14,6 +14,7 @@ const createStudentSchema = z
     rollNo: z.string().trim().min(1).optional(),
     fullName: z.string().trim().min(2, 'Full name is required'),
     parentName: z.string().trim().min(2, 'Parent name is required'),
+    parentPhone: z.string().trim().max(20).optional().default(''),
     phone: z.string().trim().min(7, 'Phone is required').max(20),
     email: z.string().trim().email().optional().or(z.literal('')),
     dob: z.string().trim().optional().nullable(),
@@ -21,7 +22,12 @@ const createStudentSchema = z
     address: z.string().trim().max(300).optional(),
     status: z.enum(STUDENT_STATUSES).default('active'),
     discount: discountSchema.optional(),
+    courseId: z.string().trim().optional(),
     batchId: z.string().trim().optional(),
+    monthlyFee: z.number().int().min(0).optional(),
+    registrationFee: z.number().int().min(0).default(0),
+    openingBalance: z.number().int().min(0).default(0),
+    feeStartMonth: z.string().trim().regex(/^\d{4}-\d{2}$/).optional().or(z.literal('')),
   })
   .strict();
 
@@ -30,6 +36,7 @@ const updateStudentSchema = z
     rollNo: z.string().trim().min(1).optional(),
     fullName: z.string().trim().min(2).optional(),
     parentName: z.string().trim().min(2).optional(),
+    parentPhone: z.string().trim().max(20).optional(),
     phone: z.string().trim().min(7).max(20).optional(),
     email: z.string().trim().email().optional().or(z.literal('')),
     dob: z.string().trim().optional().nullable(),
@@ -37,6 +44,9 @@ const updateStudentSchema = z
     address: z.string().trim().max(300).optional(),
     status: z.enum(STUDENT_STATUSES).optional(),
     discount: discountSchema.optional(),
+    registrationFee: z.number().int().min(0).optional(),
+    openingBalance: z.number().int().min(0).optional(),
+    feeStartMonth: z.string().trim().regex(/^\d{4}-\d{2}$/).optional().or(z.literal('')),
   })
   .strict();
 

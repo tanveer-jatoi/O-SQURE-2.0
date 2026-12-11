@@ -107,5 +107,5 @@ Parent role/login, GPS, rotating QR, device lock, push/SMS/WhatsApp, announcemen
 
 ## 12. Mobile app progress
 
-- **Done:** M0 (setup, theme, navigation), M1 (auth, login, set new password), M2 (Home, My QR), M3 (Student Attendance), M4 (Student Voucher, Pay, Receipts), M5 (Progress, Notice Board, Profile, Support, FAQ), M6 (Teacher Batches, Students, Marks, Attendance, Salary, Profile edit), M7 (PDF download/share, splash config), Teacher app-login endpoints & Admin Web card, Audit Log 180-day TTL cleanup, and Tickets (backend, Admin Web, and Mobile screens + Placements).
+- **Done:** M0 (setup, theme, navigation), M1 (auth, login, set new password), M2 (Home, My QR), M3 (Student Attendance), M4 (Student Voucher, Pay, Receipts), M5 (Progress, Notice Board, Profile, Support, FAQ), M6 (Teacher Batches, Students, Marks, Attendance, Salary, Profile edit), M7 (PDF download/share, splash config), Teacher app-login endpoints & Admin Web card, Audit Log 180-day TTL cleanup, Tickets (backend, Admin Web, and Mobile screens + Placements), and Courses import + Fees inside Student form + Overdue filter + Demo seed.
 - **Next:** Deploy API (Render) + Admin Web (Vercel) with HTTPS, then M8 (EAS Build Android APK).

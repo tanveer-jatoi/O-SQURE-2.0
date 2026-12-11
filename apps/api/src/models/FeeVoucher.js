@@ -3,15 +3,25 @@ const { VOUCHER_STATUSES } = require('../config/constants');
 
 const voucherLineSchema = new mongoose.Schema(
   {
+    kind: {
+      type: String,
+      enum: ['monthly', 'registration', 'previous_dues'],
+      default: 'monthly',
+    },
+    label: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     enrollmentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Enrollment',
-      required: true,
+      required: false,
     },
     batchId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Batch',
-      required: true,
+      required: false,
     },
     amount: {
       type: Number,

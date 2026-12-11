@@ -301,7 +301,10 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md">
+        <Link
+          to="/fees?overdue=true"
+          className="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md cursor-pointer"
+        >
           <div className="mb-space-md flex items-center justify-between">
             <span className="font-label-md text-label-md text-on-surface-variant">
               Overdue Fees
@@ -317,7 +320,7 @@ export function DashboardPage() {
               {data.overdueFees.studentCount} students overdue
             </span>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* 7-Day Collection Chart + Pending Approvals */}

@@ -7,8 +7,9 @@ const requirePermission = require('../middleware/requirePermission');
 const validate = require('../middleware/validate');
 const AppError = require('../utils/appError');
 const { hashPassword } = require('../utils/hash');
-const { Student, Enrollment, Batch, Setting, Counter, User, RefreshToken } = require('../models');
+const { Student, Enrollment, Batch, Setting, Counter, User, RefreshToken, FeeVoucher } = require('../models');
 const { getNextSequence, formatRollNo } = require('../services/counters');
+const { generateFirstVoucherForStudent } = require('../services/vouchers');
 const {
   createStudentSchema,
   updateStudentSchema,
@@ -159,6 +160,7 @@ router.post('/', validate(createStudentSchema), async (req, res, next) => {
       rollNo,
       fullName: req.body.fullName,
       parentName: req.body.parentName,
+      parentPhone: req.body.parentPhone || '',
       phone: req.body.phone,
       email: req.body.email || undefined,
       dob: req.body.dob ? new Date(req.body.dob) : null,
@@ -166,18 +168,26 @@ router.post('/', validate(createStudentSchema), async (req, res, next) => {
       address: req.body.address || '',
       status: req.body.status,
       discount: req.body.discount || { type: 'none', value: 0, reason: '' },
+      registrationFee: req.body.registrationFee ?? 0,
+      openingBalance: req.body.openingBalance ?? 0,
+      feeStartMonth: req.body.feeStartMonth || '',
       importedFromOld: false,
     });
 
+    let enrollment = null;
     if (batch) {
-      await Enrollment.create({
+      const monthlyFee =
+        req.body.monthlyFee !== undefined ? req.body.monthlyFee : (batch.courseId?.monthlyFee ?? 0);
+      enrollment = await Enrollment.create({
         studentId: student._id,
         batchId: batch._id,
-        feeAmount: batch.courseId?.monthlyFee ?? 0,
+        feeAmount: monthlyFee,
         discount: 0,
         status: 'active',
       });
     }
+
+    await generateFirstVoucherForStudent({ student, enrollment, batch });
 
     await req.audit({
       action: 'STUDENT_CREATED',
@@ -219,7 +229,11 @@ router.get('/:id', async (req, res, next) => {
       }
     }
 
-    return res.status(200).json({ student, enrollments, appLogin });
+    const vouchers = await FeeVoucher.find({ studentId: student._id })
+      .sort({ month: -1, createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({ student, enrollments, vouchers, appLogin });
   } catch (err) {
     return next(err);
   }

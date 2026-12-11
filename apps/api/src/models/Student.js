@@ -18,6 +18,11 @@ const studentSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    parentPhone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     phone: {
       type: String,
       required: true,
@@ -68,6 +73,29 @@ const studentSchema = new mongoose.Schema(
     joinedAt: {
       type: Date,
       default: Date.now,
+    },
+    registrationFee: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: 'registrationFee must be a whole PKR integer.',
+      },
+    },
+    openingBalance: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: 'openingBalance must be a whole PKR integer.',
+      },
+    },
+    feeStartMonth: {
+      type: String,
+      trim: true,
+      default: '',
     },
     importedFromOld: {
       type: Boolean,

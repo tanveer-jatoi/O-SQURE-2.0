@@ -29,6 +29,7 @@ async function generateMonthlyVouchers({ month = getCurrentKarachiMonth() } = {}
   const activeStudents = await Student.find({ status: 'active' }).lean();
   let createdCount = 0;
   let skippedCount = 0;
+  let feeNotSetCount = 0;
 
   for (const student of activeStudents) {
     const existing = await FeeVoucher.findOne({ studentId: student._id, month })
@@ -45,11 +46,20 @@ async function generateMonthlyVouchers({ month = getCurrentKarachiMonth() } = {}
       continue;
     }
 
-    const lines = enrollments.map((e) => ({
-      enrollmentId: e._id,
-      batchId: e.batchId,
-      amount: Math.max(0, toWholePkr(e.feeAmount) - toWholePkr(e.discount)),
-    }));
+    const lines = enrollments
+      .filter((e) => toWholePkr(e.feeAmount) > 0)
+      .map((e) => ({
+        kind: 'monthly',
+        label: 'Monthly Fee',
+        enrollmentId: e._id,
+        batchId: e.batchId,
+        amount: Math.max(0, toWholePkr(e.feeAmount) - toWholePkr(e.discount)),
+      }));
+
+    if (lines.length === 0) {
+      feeNotSetCount += 1;
+      continue;
+    }
 
     const subtotal = lines.reduce((sum, l) => sum + l.amount, 0);
     const discount = computeStudentDiscount(subtotal, student.discount);
@@ -74,7 +84,92 @@ async function generateMonthlyVouchers({ month = getCurrentKarachiMonth() } = {}
     createdCount += 1;
   }
 
-  return { month, createdCount, skippedCount };
+  return { month, createdCount, skippedCount, feeNotSetCount };
+}
+
+async function generateFirstVoucherForStudent({ student, enrollment = null, batch = null, month } = {}) {
+  const targetMonth = month || student.feeStartMonth || getCurrentKarachiMonth();
+  const lines = [];
+
+  if (enrollment && toWholePkr(enrollment.feeAmount) > 0) {
+    lines.push({
+      kind: 'monthly',
+      label: batch?.name ? `Monthly Fee (${batch.name})` : 'Monthly Fee',
+      enrollmentId: enrollment._id,
+      batchId: enrollment.batchId,
+      amount: toWholePkr(enrollment.feeAmount),
+    });
+  }
+
+  if (toWholePkr(student.registrationFee) > 0) {
+    lines.push({
+      kind: 'registration',
+      label: 'Registration Fee',
+      amount: toWholePkr(student.registrationFee),
+    });
+  }
+
+  if (toWholePkr(student.openingBalance) > 0) {
+    lines.push({
+      kind: 'previous_dues',
+      label: 'Previous Dues / Opening Balance',
+      amount: toWholePkr(student.openingBalance),
+    });
+  }
+
+  if (lines.length === 0) return null;
+
+  const existing = await FeeVoucher.findOne({ studentId: student._id, month: targetMonth });
+  if (existing) {
+    existing.lines.push(...lines);
+    const monthlySubtotal = existing.lines
+      .filter((l) => l.kind === 'monthly')
+      .reduce((s, l) => s + toWholePkr(l.amount), 0);
+    const otherSubtotal = existing.lines
+      .filter((l) => l.kind !== 'monthly')
+      .reduce((s, l) => s + toWholePkr(l.amount), 0);
+    const discount = computeStudentDiscount(monthlySubtotal, student.discount);
+    existing.discount = discount;
+    existing.total = Math.max(0, monthlySubtotal - discount + otherSubtotal + toWholePkr(existing.fine));
+    if (existing.paidAmount >= existing.total && existing.total > 0) {
+      existing.status = 'paid';
+    } else if (existing.paidAmount > 0) {
+      existing.status = 'partial';
+    } else {
+      existing.status = existing.total === 0 ? 'paid' : 'unpaid';
+    }
+    await existing.save();
+    return existing;
+  }
+
+  const settings = await getSettingsDoc();
+  const dueDay = settings.feeDueDay || 10;
+  const dueDate = buildDueDate(targetMonth, dueDay);
+  const year = targetMonth.split('-')[0];
+  const monthlySubtotal = lines
+    .filter((l) => l.kind === 'monthly')
+    .reduce((s, l) => s + l.amount, 0);
+  const otherSubtotal = lines
+    .filter((l) => l.kind !== 'monthly')
+    .reduce((s, l) => s + l.amount, 0);
+  const discount = computeStudentDiscount(monthlySubtotal, student.discount);
+  const total = Math.max(0, monthlySubtotal - discount + otherSubtotal);
+
+  const seq = await getNextSequence(`voucher-${year}`);
+  const voucherNo = formatVoucherNo(year, seq);
+
+  return FeeVoucher.create({
+    voucherNo,
+    studentId: student._id,
+    month: targetMonth,
+    lines,
+    discount,
+    fine: 0,
+    total,
+    paidAmount: 0,
+    dueDate,
+    status: total === 0 ? 'paid' : 'unpaid',
+  });
 }
 
 async function applyLateFines({ now = new Date() } = {}) {
@@ -125,5 +220,6 @@ module.exports = {
   getCurrentKarachiMonth,
   buildDueDate,
   generateMonthlyVouchers,
+  generateFirstVoucherForStudent,
   applyLateFines,
 };

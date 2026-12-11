@@ -17,6 +17,7 @@ const studentSchema = z.object({
   rollNo: z.string().trim().min(1, 'Roll number is required'),
   fullName: z.string().trim().min(2, 'Full name is required'),
   parentName: z.string().trim().min(2, 'Parent name is required'),
+  parentPhone: z.string().trim().optional(),
   phone: z.string().trim().min(7, 'Phone is required'),
   email: z.string().trim().email('Invalid email').optional().or(z.literal('')),
   dob: z.string().optional(),
@@ -24,6 +25,10 @@ const studentSchema = z.object({
   address: z.string().trim().optional(),
   status: z.enum(['active', 'frozen', 'dropped', 'completed']),
   batchId: z.string().optional(),
+  monthlyFee: z.coerce.number().int().min(0).default(0),
+  registrationFee: z.coerce.number().int().min(0).default(0),
+  openingBalance: z.coerce.number().int().min(0).default(0),
+  feeStartMonth: z.string().trim().optional(),
   discountType: z.enum(['none', 'flat', 'percent']),
   discountValue: z.coerce.number().int().min(0),
   discountReason: z.string().trim().optional(),
@@ -145,19 +150,34 @@ export function StudentsPage() {
       ...(isOwner || editingStudent ? { rollNo: values.rollNo } : {}),
       fullName: values.fullName,
       parentName: values.parentName,
+      parentPhone: values.parentPhone || '',
       phone: values.phone,
       email: values.email || '',
       dob: values.dob || null,
       gender: values.gender,
       address: values.address || '',
       status: values.status,
+      registrationFee: Number(values.registrationFee) || 0,
+      openingBalance: Number(values.openingBalance) || 0,
+      feeStartMonth: values.feeStartMonth || '',
       discount: {
         type: values.discountType,
         value: Number(values.discountValue) || 0,
         reason: values.discountReason || '',
       },
-      ...(!editingStudent && values.batchId ? { batchId: values.batchId } : {}),
+      ...(!editingStudent
+        ? {
+            courseId: selectedCourseId,
+            batchId: values.batchId,
+            monthlyFee: Number(values.monthlyFee) || 0,
+          }
+        : {}),
     };
+
+    if (!editingStudent && (!selectedCourseId || !values.batchId)) {
+      showToast('Course and Batch are required when creating a student.');
+      return;
+    }
 
     try {
       if (editingStudent) {
@@ -470,32 +490,56 @@ export function StudentsPage() {
             <input type="text" {...form.register('address')} className={inputCls} />
           </div>
 
+          <div>
+            <label className="mb-1 block text-label-md text-on-surface-variant">Parent Phone (optional)</label>
+            <input type="text" {...form.register('parentPhone')} className={inputCls} />
+          </div>
+
           {!editingStudent && (
             <>
               <div>
                 <label className="mb-1 block text-label-md text-on-surface-variant">
-                  Course (optional)
+                  Course *
                 </label>
                 <select
                   value={selectedCourseId}
                   onChange={(e) => {
-                    setSelectedCourseId(e.target.value);
+                    const cid = e.target.value;
+                    setSelectedCourseId(cid);
                     form.setValue('batchId', '');
+                    const picked = courses.find((c) => c._id === cid);
+                    if (picked) {
+                      form.setValue('monthlyFee', picked.monthlyFee ?? 0);
+                      form.setValue('registrationFee', picked.registrationFee ?? 0);
+                    }
                   }}
                   className={inputCls}
                 >
                   <option value="">Select course...</option>
-                  {courses.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.name} ({formatPkr(c.monthlyFee)})
-                    </option>
+                  {Object.entries(
+                    courses
+                      .filter((c) => c.isActive !== false)
+                      .reduce((acc, c) => {
+                        const cat = c.category || 'General';
+                        if (!acc[cat]) acc[cat] = [];
+                        acc[cat].push(c);
+                        return acc;
+                      }, {})
+                  ).map(([cat, list]) => (
+                    <optgroup key={cat} label={cat}>
+                      {list.map((c) => (
+                        <option key={c._id} value={c._id}>
+                          {c.name} ({formatPkr(c.monthlyFee)})
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
 
               <div>
                 <label className="mb-1 block text-label-md text-on-surface-variant">
-                  Batch (optional)
+                  Batch *
                 </label>
                 <select {...form.register('batchId')} className={inputCls}>
                   <option value="">Select batch...</option>
@@ -509,27 +553,78 @@ export function StudentsPage() {
             </>
           )}
 
-          <div>
-            <label className="mb-1 block text-label-md text-on-surface-variant">Discount Type</label>
-            <select {...form.register('discountType')} className={inputCls}>
-              <option value="none">None</option>
-              <option value="flat">Flat (PKR)</option>
-              <option value="percent">Percent (%)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-label-md text-on-surface-variant">
-              Discount Value
-            </label>
-            <input type="number" min="0" {...form.register('discountValue')} className={inputCls} />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-label-md text-on-surface-variant">
-              Discount Reason
-            </label>
-            <input type="text" {...form.register('discountReason')} className={inputCls} />
+          <div className="sm:col-span-2 mt-2 border-t border-outline-variant/60 pt-3">
+            <h4 className="mb-2 text-title-sm font-semibold text-on-surface">Fees</h4>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {!editingStudent && (
+                <div>
+                  <label className="mb-1 block text-label-md text-on-surface-variant">
+                    Monthly Fee (PKR)
+                  </label>
+                  <input type="number" min="0" {...form.register('monthlyFee')} className={inputCls} />
+                </div>
+              )}
+              <div>
+                <label className="mb-1 block text-label-md text-on-surface-variant">
+                  Registration Fee (one-time)
+                </label>
+                <input type="number" min="0" {...form.register('registrationFee')} className={inputCls} />
+              </div>
+              <div>
+                <label className="mb-1 block text-label-md text-on-surface-variant">
+                  Previous Dues / Opening Balance
+                </label>
+                <input type="number" min="0" {...form.register('openingBalance')} className={inputCls} />
+              </div>
+              <div>
+                <label className="mb-1 block text-label-md text-on-surface-variant">
+                  Fee Start Month (YYYY-MM)
+                </label>
+                <input
+                  type="text"
+                  placeholder={new Date().toISOString().slice(0, 7)}
+                  {...form.register('feeStartMonth')}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-label-md text-on-surface-variant">Discount Type</label>
+                <select {...form.register('discountType')} className={inputCls}>
+                  <option value="none">None</option>
+                  <option value="flat">Flat (PKR)</option>
+                  <option value="percent">Percent (%)</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-label-md text-on-surface-variant">
+                  Discount Value
+                </label>
+                <input type="number" min="0" {...form.register('discountValue')} className={inputCls} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-label-md text-on-surface-variant">
+                  Discount Reason
+                </label>
+                <input type="text" {...form.register('discountReason')} className={inputCls} />
+              </div>
+            </div>
+            {(() => {
+              const mFee = Number(form.watch('monthlyFee')) || 0;
+              const dType = form.watch('discountType');
+              const dVal = Number(form.watch('discountValue')) || 0;
+              const disc =
+                dType === 'flat'
+                  ? Math.min(mFee, dVal)
+                  : dType === 'percent'
+                    ? Math.round((mFee * Math.min(100, dVal)) / 100)
+                    : 0;
+              const payable = Math.max(0, mFee - disc);
+              return (
+                <p className="mt-2 text-label-md font-semibold text-primary-container">
+                  Monthly payable: {formatPkr(payable)} after discount
+                </p>
+              );
+            })()}
           </div>
 
           <div className="flex justify-end gap-2 pt-2 sm:col-span-2">

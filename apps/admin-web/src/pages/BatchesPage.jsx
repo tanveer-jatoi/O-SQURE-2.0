@@ -14,7 +14,11 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const courseSchema = z.object({
   name: z.string().trim().min(2, 'Course name is required'),
+  category: z.string().trim().optional().default(''),
+  durationMonths: z.union([z.coerce.number().int().min(1), z.literal('')]).optional(),
   monthlyFee: z.coerce.number().int().min(0, 'Monthly fee must be whole PKR'),
+  registrationFee: z.coerce.number().int().min(0, 'Registration fee must be whole PKR').default(0),
+  schedule: z.string().trim().optional().default(''),
   isActive: z.boolean(),
 });
 
@@ -37,6 +41,8 @@ export function BatchesPage() {
   const queryClient = useQueryClient();
 
   const [tab, setTab] = useState('batches');
+  const [courseSearch, setCourseSearch] = useState('');
+  const [courseCategoryFilter, setCourseCategoryFilter] = useState('');
   const [courseModal, setCourseModal] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
   const [batchModal, setBatchModal] = useState(false);
@@ -97,7 +103,11 @@ export function BatchesPage() {
     setEditingCourse(course);
     courseForm.reset({
       name: course?.name || '',
+      category: course?.category || '',
+      durationMonths: course?.durationMonths ?? '',
       monthlyFee: course?.monthlyFee ?? 0,
+      registrationFee: course?.registrationFee ?? 0,
+      schedule: course?.schedule || '',
       isActive: course?.isActive ?? true,
     });
     setCourseModal(true);
@@ -121,11 +131,15 @@ export function BatchesPage() {
 
   async function onCourseSubmit(values) {
     try {
+      const payload = {
+        ...values,
+        durationMonths: values.durationMonths === '' || values.durationMonths === undefined ? null : Number(values.durationMonths),
+      };
       if (editingCourse) {
-        await apiFetch(`/courses/${editingCourse._id}`, { method: 'PATCH', body: values });
+        await apiFetch(`/courses/${editingCourse._id}`, { method: 'PATCH', body: payload });
         showToast('Course updated.');
       } else {
-        await apiFetch('/courses', { method: 'POST', body: values });
+        await apiFetch('/courses', { method: 'POST', body: payload });
         showToast('Course created.');
       }
       setCourseModal(false);
@@ -233,12 +247,54 @@ export function BatchesPage() {
     },
   ];
 
+  const allCourses = coursesQuery.data?.items || [];
+  const courseCategories = Array.from(new Set(allCourses.map((c) => c.category).filter(Boolean))).sort();
+  const filteredCourses = allCourses.filter((c) => {
+    const matchesSearch =
+      !courseSearch.trim() || c.name.toLowerCase().includes(courseSearch.trim().toLowerCase());
+    const matchesCat = !courseCategoryFilter || c.category === courseCategoryFilter;
+    return matchesSearch && matchesCat;
+  });
+
+  const activeCoursesByCategory = allCourses
+    .filter((c) => c.isActive)
+    .reduce((acc, c) => {
+      const cat = c.category || 'General';
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(c);
+      return acc;
+    }, {});
+
   const courseColumns = [
-    { key: 'name', header: 'Course Name', render: (c) => <span className="font-medium">{c.name}</span> },
+    {
+      key: 'name',
+      header: 'Course Name',
+      render: (c) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{c.name}</span>
+          {c.monthlyFee === 0 && (
+            <span className="rounded-full bg-[#ffe6d6] px-2 py-0.5 text-[11px] font-medium text-[#9a3412]">
+              Fee not set
+            </span>
+          )}
+        </div>
+      ),
+    },
+    { key: 'category', header: 'Category', render: (c) => c.category || '—' },
+    {
+      key: 'durationMonths',
+      header: 'Duration',
+      render: (c) => (c.durationMonths ? `${c.durationMonths} mo` : '—'),
+    },
     {
       key: 'monthlyFee',
       header: 'Monthly Fee',
       render: (c) => <span className="tabular-nums">{formatPkr(c.monthlyFee)}</span>,
+    },
+    {
+      key: 'registrationFee',
+      header: 'Reg. Fee',
+      render: (c) => <span className="tabular-nums">{formatPkr(c.registrationFee || 0)}</span>,
     },
     {
       key: 'isActive',
@@ -320,15 +376,38 @@ export function BatchesPage() {
           emptyTitle="No batches created yet"
         />
       ) : (
-        <DataTable
-          columns={courseColumns}
-          rows={coursesQuery.data?.items || []}
-          isLoading={coursesQuery.isLoading}
-          isError={coursesQuery.isError}
-          onRetry={() => coursesQuery.refetch()}
-          emptyIcon="menu_book"
-          emptyTitle="No courses created yet"
-        />
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={courseSearch}
+              onChange={(e) => setCourseSearch(e.target.value)}
+              placeholder="Search courses..."
+              className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-body-md sm:max-w-xs"
+            />
+            <select
+              value={courseCategoryFilter}
+              onChange={(e) => setCourseCategoryFilter(e.target.value)}
+              className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-body-md sm:max-w-xs"
+            >
+              <option value="">All Categories</option>
+              {courseCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+          <DataTable
+            columns={courseColumns}
+            rows={filteredCourses}
+            isLoading={coursesQuery.isLoading}
+            isError={coursesQuery.isError}
+            onRetry={() => coursesQuery.refetch()}
+            emptyIcon="menu_book"
+            emptyTitle="No courses created yet"
+          />
+        </div>
       )}
 
       {/* Course Modal */}
@@ -347,11 +426,33 @@ export function BatchesPage() {
               </p>
             )}
           </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-label-md text-on-surface-variant">Category</label>
+              <input type="text" {...courseForm.register('category')} placeholder="e.g. Web Development" className={inputCls} />
+            </div>
+            <div>
+              <label className="mb-1 block text-label-md text-on-surface-variant">Duration (months)</label>
+              <input type="number" min="1" {...courseForm.register('durationMonths')} placeholder="e.g. 6" className={inputCls} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-label-md text-on-surface-variant">
+                Monthly Fee (PKR)
+              </label>
+              <input type="number" min="0" {...courseForm.register('monthlyFee')} className={inputCls} />
+            </div>
+            <div>
+              <label className="mb-1 block text-label-md text-on-surface-variant">
+                Registration Fee (PKR)
+              </label>
+              <input type="number" min="0" {...courseForm.register('registrationFee')} className={inputCls} />
+            </div>
+          </div>
           <div>
-            <label className="mb-1 block text-label-md text-on-surface-variant">
-              Monthly Fee (PKR)
-            </label>
-            <input type="number" min="0" {...courseForm.register('monthlyFee')} className={inputCls} />
+            <label className="mb-1 block text-label-md text-on-surface-variant">Schedule</label>
+            <input type="text" {...courseForm.register('schedule')} placeholder="e.g. 2 hrs / 3 days a week" className={inputCls} />
           </div>
           <label className="inline-flex items-center gap-2 text-body-md">
             <input type="checkbox" {...courseForm.register('isActive')} className="rounded" />
@@ -392,10 +493,14 @@ export function BatchesPage() {
             <label className="mb-1 block text-label-md text-on-surface-variant">Course</label>
             <select {...batchForm.register('courseId')} className={inputCls}>
               <option value="">Select course...</option>
-              {(coursesQuery.data?.items || []).map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
+              {Object.entries(activeCoursesByCategory).map(([cat, list]) => (
+                <optgroup key={cat} label={cat}>
+                  {list.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

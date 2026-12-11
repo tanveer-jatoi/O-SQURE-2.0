@@ -11,6 +11,7 @@ const listVouchersQuerySchema = z
       .optional(),
     status: z.enum(VOUCHER_STATUSES).optional(),
     batchId: z.string().trim().optional(),
+    overdue: z.enum(['true', 'false']).optional(),
     q: z.string().trim().optional(),
   })
   .strict();

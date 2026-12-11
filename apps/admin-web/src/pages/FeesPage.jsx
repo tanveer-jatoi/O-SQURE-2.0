@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, getAccessToken } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -41,11 +42,15 @@ export function FeesPage() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialOverdue = searchParams.get('overdue') === 'true';
+
   const [tab, setTab] = useState('vouchers');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [monthFilter, setMonthFilter] = useState(getCurrentMonth);
+  const [monthFilter, setMonthFilter] = useState(initialOverdue ? '' : getCurrentMonth);
   const [statusFilter, setStatusFilter] = useState('');
+  const [overdueOnly, setOverdueOnly] = useState(initialOverdue);
   const [batchFilter, setBatchFilter] = useState('');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('pending');
   const [generating, setGenerating] = useState(false);
@@ -65,12 +70,13 @@ export function FeesPage() {
   });
 
   const vouchersQuery = useQuery({
-    queryKey: ['vouchers', page, search, monthFilter, statusFilter, batchFilter],
+    queryKey: ['vouchers', page, search, monthFilter, statusFilter, overdueOnly, batchFilter],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), limit: '20' });
       if (search.trim()) params.set('q', search.trim());
-      if (monthFilter) params.set('month', monthFilter);
-      if (statusFilter) params.set('status', statusFilter);
+      if (monthFilter && !overdueOnly) params.set('month', monthFilter);
+      if (statusFilter && !overdueOnly) params.set('status', statusFilter);
+      if (overdueOnly) params.set('overdue', 'true');
       if (batchFilter) params.set('batchId', batchFilter);
       return apiFetch(`/fees/vouchers?${params.toString()}`);
     },
@@ -398,9 +404,80 @@ export function FeesPage() {
         ))}
       </div>
 
+      {tab === 'vouchers' && overdueOnly && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-error/25 bg-error/5 px-4 py-3">
+          <div className="text-body-md font-medium text-error">
+            Total Overdue Amount: <span className="font-bold tabular-nums">{formatPkr(vouchersQuery.data?.totalOverdue || 0)}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOverdueOnly(false);
+              setMonthFilter(getCurrentMonth());
+              setSearchParams({});
+              setPage(1);
+            }}
+            className="text-label-md font-medium text-primary-container hover:underline"
+          >
+            Clear Overdue Filter
+          </button>
+        </div>
+      )}
+
       {tab === 'vouchers' && (
         <DataTable
-          columns={voucherColumns}
+          columns={
+            overdueOnly
+              ? [
+                  { key: 'rollNo', header: 'Roll No', render: (v) => v.studentId?.rollNo || '—' },
+                  { key: 'student', header: 'Student', render: (v) => v.studentId?.fullName || '—' },
+                  { key: 'parentName', header: 'Parent Name', render: (v) => v.studentId?.parentName || '—' },
+                  {
+                    key: 'parentPhone',
+                    header: 'Parent Phone',
+                    render: (v) =>
+                      v.studentId?.parentPhone ? (
+                        <a href={`tel:${v.studentId.parentPhone}`} className="text-primary-container hover:underline">
+                          {v.studentId.parentPhone}
+                        </a>
+                      ) : (
+                        '—'
+                      ),
+                  },
+                  {
+                    key: 'studentPhone',
+                    header: 'Student Phone',
+                    render: (v) =>
+                      v.studentId?.phone ? (
+                        <a href={`tel:${v.studentId.phone}`} className="text-primary-container hover:underline">
+                          {v.studentId.phone}
+                        </a>
+                      ) : (
+                        '—'
+                      ),
+                  },
+                  {
+                    key: 'balance',
+                    header: 'Balance',
+                    render: (v) => (
+                      <span className="font-semibold text-error tabular-nums">
+                        {formatPkr(v.balance ?? Math.max(0, (v.total || 0) - (v.paidAmount || 0)))}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'daysOverdue',
+                    header: 'Days Overdue',
+                    render: (v) => (
+                      <span className="rounded-full bg-error/10 px-2.5 py-0.5 text-[12px] font-semibold text-error">
+                        {v.daysOverdue || 0}d
+                      </span>
+                    ),
+                  },
+                  voucherColumns[voucherColumns.length - 1],
+                ]
+              : voucherColumns
+          }
           rows={vouchersQuery.data?.items || []}
           isLoading={vouchersQuery.isLoading}
           isError={vouchersQuery.isError}
@@ -436,6 +513,22 @@ export function FeesPage() {
                 <option value="paid">Paid</option>
                 <option value="cancelled">Cancelled</option>
               </select>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !overdueOnly;
+                  setOverdueOnly(next);
+                  setSearchParams(next ? { overdue: 'true' } : {});
+                  setPage(1);
+                }}
+                className={`rounded-lg border px-3 py-2 text-label-md font-medium ${
+                  overdueOnly
+                    ? 'border-error bg-error text-white'
+                    : 'border-outline-variant bg-white text-on-surface hover:bg-surface-container-high'
+                }`}
+              >
+                Overdue
+              </button>
               <select
                 value={batchFilter}
                 onChange={(e) => {

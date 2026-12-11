@@ -42,7 +42,7 @@ export function StudentProfilePage() {
     );
   }
 
-  const { student, enrollments = [], appLogin = { exists: false } } = profileQuery.data;
+  const { student, enrollments = [], vouchers = [], appLogin = { exists: false } } = profileQuery.data;
 
   return (
     <div className="space-y-6">
@@ -172,6 +172,87 @@ export function StudentProfilePage() {
           </div>
         )}
       </div>
+
+      {/* Fees Summary Card */}
+      {(() => {
+        const activeMonthly = enrollments
+          .filter((e) => e.status === 'active')
+          .reduce((sum, e) => sum + (e.feeAmount || 0), 0);
+        const discType = student.discount?.type || 'none';
+        const discVal = student.discount?.value || 0;
+        const disc =
+          discType === 'flat'
+            ? Math.min(activeMonthly, discVal)
+            : discType === 'percent'
+              ? Math.round((activeMonthly * Math.min(100, discVal)) / 100)
+              : 0;
+        const monthlyPayable = Math.max(0, activeMonthly - disc);
+        const totalBalance = vouchers.reduce(
+          (sum, v) => sum + (v.status === 'cancelled' ? 0 : Math.max(0, (v.total || 0) - (v.paidAmount || 0))),
+          0
+        );
+        const now = new Date();
+        const hasOverdue = vouchers.some(
+          (v) =>
+            v.dueDate &&
+            new Date(v.dueDate) < now &&
+            (v.status === 'unpaid' || v.status === 'partial' || v.status === 'overdue')
+        );
+
+        return (
+          <div className="rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">
+            <h3 className="font-headline-md text-headline-md text-on-surface">Fees</h3>
+            <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <div className="text-label-md text-on-surface-variant">Monthly Payable</div>
+                <div className="text-title-md font-semibold tabular-nums">
+                  {formatPkr(monthlyPayable)}
+                </div>
+              </div>
+              <div>
+                <div className="text-label-md text-on-surface-variant">Total Balance</div>
+                <div className="text-title-md font-semibold tabular-nums">
+                  {formatPkr(totalBalance)}
+                </div>
+              </div>
+              <div>
+                <div className="text-label-md text-on-surface-variant">Overdue</div>
+                <div className={`text-title-md font-semibold ${hasOverdue ? 'text-error' : 'text-on-surface'}`}>
+                  {hasOverdue ? 'Yes' : 'No'}
+                </div>
+              </div>
+            </div>
+            {vouchers.length > 0 && (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-left text-body-md">
+                  <thead className="border-b border-outline-variant/60 text-label-md text-on-surface-variant">
+                    <tr>
+                      <th className="py-2 pr-4">Voucher</th>
+                      <th className="py-2 pr-4">Month</th>
+                      <th className="py-2 pr-4">Total</th>
+                      <th className="py-2 pr-4">Paid</th>
+                      <th className="py-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant/40">
+                    {vouchers.map((v) => (
+                      <tr key={v._id}>
+                        <td className="py-2 pr-4 font-medium">{v.voucherNo}</td>
+                        <td className="py-2 pr-4">{v.month}</td>
+                        <td className="py-2 pr-4 tabular-nums">{formatPkr(v.total)}</td>
+                        <td className="py-2 pr-4 tabular-nums">{formatPkr(v.paidAmount)}</td>
+                        <td className="py-2">
+                          <StatusBadge status={v.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       <QrCardPrintModal
         isOpen={qrOpen}
