@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { api } from '../../api/client';
+import { api, getErrorMessage } from '../../api/client';
 import { downloadAndSharePdf } from '../../api/pdf';
 import { colors, fonts, radii, spacing } from '../../theme';
 
@@ -176,7 +176,7 @@ export function StudentVoucherScreen({ navigation }) {
           </View>
         ) : currentQuery.isError ? (
           <View style={styles.errorCard}>
-            <Text style={styles.errorText}>Could not load {activeTab}.</Text>
+            <Text style={styles.errorText}>{getErrorMessage(currentQuery.error)}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={() => currentQuery.refetch()}>
               <Text style={styles.retryText}>Retry</Text>
             </TouchableOpacity>

@@ -13,7 +13,6 @@ const Receipt = require('./Receipt');
 const SalaryPayment = require('./SalaryPayment');
 const Announcement = require('./Announcement');
 const EmailLog = require('./EmailLog');
-const AuditLog = require('./AuditLog');
 const Counter = require('./Counter');
 const Setting = require('./Setting');
 const Mark = require('./Mark');
@@ -35,7 +34,6 @@ module.exports = {
   SalaryPayment,
   Announcement,
   EmailLog,
-  AuditLog,
   Counter,
   Setting,
   Mark,

@@ -3,6 +3,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radii, spacing } from '../theme';
 
+function getGreeting(name) {
+  const hour = new Date().getHours();
+  const base =
+    hour >= 5 && hour < 12
+      ? 'Good morning'
+      : hour >= 12 && hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+  const firstWord = String(name || '').trim().split(/\s+/).filter(Boolean)[0];
+  if (!firstWord) return base;
+  const titleFirst = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+  return `${base}, ${titleFirst}`;
+}
+
 export function HomeHeader({ name, code, onPressBell, hasUnread = false }) {
   const insets = useSafeAreaInsets();
   const initials = (name || 'OS')
@@ -43,6 +57,9 @@ export function HomeHeader({ name, code, onPressBell, hasUnread = false }) {
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
           <View style={styles.onlineDot} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.greetingText}>{getGreeting(name)}</Text>
         </View>
 
         <View style={styles.nameBlock}>

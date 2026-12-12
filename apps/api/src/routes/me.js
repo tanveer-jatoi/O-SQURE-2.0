@@ -309,17 +309,29 @@ router.get('/vouchers', requireRole('student'), async (req, res, next) => {
     const voucherIds = vouchers.map((v) => v._id);
     const payments = voucherIds.length
       ? await Payment.find({
-          studentId: student._id,
-          voucherId: mongoose.trusted({ $in: voucherIds }),
-        })
-          .sort({ createdAt: -1 })
-          .lean()
+        studentId: student._id,
+        voucherId: mongoose.trusted({ $in: voucherIds }),
+      })
+        .sort({ createdAt: -1 })
+        .lean()
       : [];
 
     const items = vouchers.map((v) => ({
       ...v,
       payments: payments.filter((p) => p.voucherId.toString() === v._id.toString()),
     }));
+
+    // TEMPORARY: remove after the paid voucher problem is solved
+    console.log(
+      'MY VOUCHERS:',
+      student.rollNo,
+      items.map(
+        (v) =>
+          `${v.month} | ${v.status} | total ${v.total} | paid ${v.paidAmount} | payments: ${v.payments
+            .map((p) => p.status)
+            .join(',')}`
+      )
+    );
 
     return res.status(200).json({ items });
   } catch (err) {
@@ -355,10 +367,10 @@ router.get('/receipts', requireRole('student'), async (req, res, next) => {
 
     const items = voucherIds.length
       ? await Receipt.find({ voucherId: mongoose.trusted({ $in: voucherIds }) })
-          .populate('voucherId', 'voucherNo month')
-          .populate('paymentId', 'method transactionId')
-          .sort({ issuedAt: -1 })
-          .lean()
+        .populate('voucherId', 'voucherNo month')
+        .populate('paymentId', 'method transactionId')
+        .sort({ issuedAt: -1 })
+        .lean()
       : [];
 
     return res.status(200).json({ items });
@@ -447,13 +459,6 @@ router.post(
         method,
         transactionId: transactionId || undefined,
         status: 'pending',
-      });
-
-      await req.audit({
-        action: 'STUDENT_PAYMENT_SUBMITTED',
-        entityType: 'Payment',
-        entityId: payment._id,
-        after: { voucherNo: voucher.voucherNo, amount, method },
       });
 
       return res.status(201).json({ payment });

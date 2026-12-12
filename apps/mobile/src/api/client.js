@@ -28,6 +28,17 @@ export class ApiError extends Error {
   }
 }
 
+export function getErrorMessage(err, fallback = 'Server error. Please try again.') {
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
+    console.log('API ERROR:', err?.status, err?.message);
+    return `${err?.status ?? 'no-status'}: ${err?.message || String(err)}`;
+  }
+  if (!err || !err.status) {
+    return 'No internet or the server is not reachable';
+  }
+  return fallback;
+}
+
 async function refreshAppSession() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
@@ -98,12 +109,8 @@ export async function apiRequest(path, options = {}) {
           },
           ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
         });
-      } catch {
-        throw new ApiError(
-          'Unable to reach the school server. Check your Wi-Fi.',
-          0,
-          'NETWORK_ERROR'
-        );
+      } catch (e) {
+        throw new ApiError(`${path} -> ${e.message}`, 0, 'NETWORK_ERROR');
       }
     }
   }
@@ -121,3 +128,10 @@ export async function apiRequest(path, options = {}) {
 
   return data;
 }
+
+export const api = {
+  get: (path) => apiRequest(path),
+  post: (path, body) => apiRequest(path, { method: 'POST', body }),
+};
+
+export default api;

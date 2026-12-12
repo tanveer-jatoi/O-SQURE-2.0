@@ -6,7 +6,6 @@ const {
   Attendance,
   FeeVoucher,
   Payment,
-  AuditLog,
   Setting,
 } = require('../models');
 
@@ -151,7 +150,8 @@ async function getDashboardSummary({ bypassCache = false } = {}) {
     partialVouchers,
     approvedPaymentsLast7,
     weekAttendanceRecords,
-    recentLogs,
+    recentScans,
+    recentApprovedPayments,
   ] = await Promise.all([
     Student.countDocuments({ status: 'active' }),
     Attendance.find({ personType: 'student', date: todayStr }).select('status').lean(),
@@ -175,10 +175,16 @@ async function getDashboardSummary({ bypassCache = false } = {}) {
     })
       .select('personType date status')
       .lean(),
-    AuditLog.find()
+    Attendance.find({ checkInAt: mongoose.trusted({ $ne: null }) })
+      .sort({ checkInAt: -1 })
+      .limit(5)
+      .select('personType status checkInAt')
+      .lean(),
+    Payment.find({ status: 'approved' })
       .sort({ createdAt: -1 })
       .limit(5)
-      .populate('actorId', 'fullName')
+      .populate('studentId', 'fullName rollNo')
+      .select('amount method createdAt studentId')
       .lean(),
   ]);
 
@@ -280,7 +286,20 @@ async function getDashboardSummary({ bypassCache = false } = {}) {
     sevenDayCollection,
     weekCollectionTotal: weekTotal,
     pendingPayments,
-    recentActivity: recentLogs.map(formatActivityItem),
+    recentActivity: [
+      ...recentScans.map((s) => ({
+        id: `scan-${s._id}`,
+        title: `${s.personType === 'teacher' ? 'Teacher' : 'Student'} check-in (${s.status})`,
+        timestamp: s.checkInAt,
+      })),
+      ...recentApprovedPayments.map((p) => ({
+        id: `pay-${p._id}`,
+        title: `Payment approved: Rs. ${(p.amount || 0).toLocaleString('en-PK')} (${p.studentId?.rollNo || 'Student'})`,
+        timestamp: p.createdAt,
+      })),
+    ]
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+      .slice(0, 5),
     weekAttendance: {
       students: studentWeek,
       teachers: teacherWeek,

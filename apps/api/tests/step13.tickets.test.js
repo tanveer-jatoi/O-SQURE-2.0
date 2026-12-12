@@ -124,8 +124,6 @@ describe('Step Tickets: Student & Admin Tickets', () => {
     expect(created.body.ticket.studentUnread).toBe(false);
 
     // Ticket creation is never audit-logged
-    const createAudits = await models.AuditLog.find({ entityId: ticketId.toString() }).lean();
-    expect(createAudits).toHaveLength(0);
 
     // Student 2 cannot see Student 1's ticket
     const s2List = await request(app)

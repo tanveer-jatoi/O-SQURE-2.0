@@ -110,7 +110,7 @@ describe('Step 1: Health, Models, Indexes, Counters, and seedAdmin', () => {
 
   test('All 20 Mongoose models and their indexes are initialized', async () => {
     const modelNames = Object.keys(models);
-    expect(modelNames).toHaveLength(20);
+    expect(modelNames).toHaveLength(19);
 
     const userIndexes = await models.User.collection.indexes();
     const studentIndexes = await models.Student.collection.indexes();

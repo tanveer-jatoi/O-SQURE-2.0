@@ -17,7 +17,6 @@ const ACCESS_SECTIONS = [
   { key: 'fees', label: 'Fees' },
   { key: 'salary', label: 'Salary' },
   { key: 'announcements', label: 'Announcements' },
-  { key: 'audit', label: 'Audit Logs' },
   { key: 'settings', label: 'Settings' },
 ];
 

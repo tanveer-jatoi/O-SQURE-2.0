@@ -8,7 +8,6 @@ export const NAV_ITEMS = [
   { label: 'Salary', path: '/salary', icon: 'account_balance_wallet', permission: 'salary' },
   { label: 'Announcements', path: '/announcements', icon: 'campaign', permission: 'announcements' },
   { label: 'Tickets', path: '/tickets', icon: 'support_agent', permission: 'tickets' },
-  { label: 'Audit Logs', path: '/audit', icon: 'history', permission: 'audit' },
   { label: 'Users', path: '/users', icon: 'manage_accounts', permission: 'settings' },
   { label: 'Settings', path: '/settings', icon: 'settings', permission: 'settings' },
 ];

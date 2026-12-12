@@ -40,7 +40,9 @@ function streamVoucherPdf({ voucher, student, res }) {
   doc.fontSize(11).fillColor('#14213d');
 
   (voucher.lines || []).forEach((line, idx) => {
-    const label = line.batchId?.name ? `Batch: ${line.batchId.name}` : `Enrollment #${idx + 1}`;
+    const label =
+      line.label ||
+      (line.batchId?.name ? `Batch: ${line.batchId.name}` : `Fee Item #${idx + 1}`);
     doc.text(`${label} — ${formatPkrText(line.amount)}`);
   });
 

@@ -113,8 +113,5 @@ describe('Step 9: Salary calculation and salaryPayments', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ month: '2026-12', method: 'cash' });
     expect(dupRes.status).toBe(409);
-
-    const audit = await models.AuditLog.findOne({ action: 'SALARY_PAID' });
-    expect(audit).toBeTruthy();
   });
 });
